@@ -2,11 +2,11 @@ import { SignIn } from "@clerk/nextjs";
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen bg-[#303D31] bg-grid flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold gradient-text">Pledge.</h1>
-          <p className="text-white/50 mt-2">Sign in to your account</p>
+          <h1 className="text-3xl font-semibold text-fg-1">Pledge.</h1>
+          <p className="text-fg-3 mt-2">Sign in to your account</p>
         </div>
         <SignIn
           appearance={{

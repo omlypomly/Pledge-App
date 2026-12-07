@@ -32,8 +32,6 @@ interface NavItem {
   exact?: boolean;
   /** Badge count to display */
   badge?: number;
-  /** If true, applies a gradient/highlight style to the item */
-  highlight?: boolean;
   /** If true, only shows when isAdmin is true */
   adminOnly?: boolean;
 }
@@ -70,7 +68,6 @@ const NAV_ITEMS: NavItem[] = [
     label: "Create",
     href: "/challenges/create",
     icon: Plus,
-    highlight: true,
   },
   {
     label: "Leaderboard",
@@ -115,19 +112,19 @@ function getLevelTitle(level: number): string {
 }
 
 function getLevelColor(level: number): string {
-  if (level <= 2) return "from-slate-400 to-slate-300";
-  if (level <= 4) return "from-green-400 to-emerald-300";
-  if (level <= 6) return "from-blue-400 to-cyan-300";
-  if (level <= 8) return "from-[#91C687] to-[#AFC2D5]";
-  return "from-amber-400 to-orange-300";
+  if (level <= 2) return "";
+  if (level <= 4) return "";
+  if (level <= 6) return "";
+  if (level <= 8) return "";
+  return "";
 }
 
 function getLevelBarColor(level: number): string {
-  if (level <= 2) return "from-slate-500 to-slate-400";
-  if (level <= 4) return "from-green-500 to-emerald-400";
-  if (level <= 6) return "from-blue-500 to-cyan-400";
-  if (level <= 8) return "from-[#91C687] to-[#785964]";
-  return "from-amber-500 to-orange-400";
+  if (level <= 2) return "";
+  if (level <= 4) return "";
+  if (level <= 6) return "";
+  if (level <= 8) return "";
+  return "";
 }
 
 /* ─────────────────────────────────────────────
@@ -159,7 +156,7 @@ function XpProgressBar({ xp, collapsed }: XpBarProps) {
         {/* Level badge */}
         <div
           className={cn(
-            "w-8 h-8 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-black text-white shadow-md",
+            "bg-surface-2 w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold text-fg-1 shadow-4",
             levelGradient
           )}
           title={`Level ${level} — ${levelTitle} (${xp} XP)`}
@@ -167,9 +164,9 @@ function XpProgressBar({ xp, collapsed }: XpBarProps) {
           {level}
         </div>
         {/* Tiny circular progress indicator */}
-        <div className="w-6 h-1.5 rounded-full bg-white/10 overflow-hidden">
+        <div className="w-6 h-1.5 rounded-full bg-surface-3 overflow-hidden">
           <div
-            className={cn("h-full rounded-full bg-gradient-to-r", barGradient)}
+            className={cn("bg-surface-2 h-full rounded-full", barGradient)}
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -184,17 +181,17 @@ function XpProgressBar({ xp, collapsed }: XpBarProps) {
         <div className="flex items-center gap-2">
           <div
             className={cn(
-              "w-7 h-7 rounded-full bg-gradient-to-br flex items-center justify-center text-xs font-black text-white shadow-md shrink-0",
+              "bg-surface-2 w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-fg-1 shadow-4 shrink-0",
               levelGradient
             )}
           >
             {level}
           </div>
           <div className="leading-none">
-            <p className="text-xs font-bold text-white">Level {level}</p>
+            <p className="text-xs font-semibold text-fg-1">Level {level}</p>
             <p
               className={cn(
-                "text-[10px] font-semibold bg-gradient-to-r bg-clip-text text-transparent",
+                "text-[10px] font-semibold text-fg-1",
                 levelGradient
               )}
             >
@@ -202,17 +199,17 @@ function XpProgressBar({ xp, collapsed }: XpBarProps) {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1 text-xs text-white/30 font-medium">
-          <Star className="w-3 h-3 text-amber-400" />
+        <div className="flex items-center gap-1 text-xs text-fg-3 font-medium">
+          <Star className="w-3 h-3 text-warning" />
           <span>{xp.toLocaleString()} XP</span>
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+      <div className="h-1.5 rounded-full bg-surface overflow-hidden">
         <div
           className={cn(
-            "h-full rounded-full bg-gradient-to-r transition-all duration-700",
+            "bg-surface-2 h-full rounded-full transition-all duration-700",
             barGradient
           )}
           style={{ width: `${progress}%` }}
@@ -220,7 +217,7 @@ function XpProgressBar({ xp, collapsed }: XpBarProps) {
       </div>
 
       {/* XP label */}
-      <div className="flex justify-between mt-1.5 text-[10px] text-white/25">
+      <div className="flex justify-between mt-1.5 text-[10px] text-fg-disabled">
         <span>{xpIntoLevel} XP</span>
         <span>{xpForCurrentLevel} XP to next</span>
       </div>
@@ -245,16 +242,11 @@ function SidebarNavItem({ item, isActive, collapsed }: NavItemProps) {
       href={item.href}
       title={collapsed ? item.label : undefined}
       className={cn(
-        "relative flex items-center gap-3 rounded-xl text-sm font-medium transition-all duration-200 group",
-        collapsed ? "px-2 py-2.5 justify-center" : "px-3 py-2.5",
+        "relative flex h-9 items-center gap-3 rounded-md text-body transition-colors group",
+        collapsed ? "px-2 justify-center" : "px-3",
         isActive
-          ? "bg-[#785964]/20 text-[#91C687] border border-[#91C687]/30 shadow-sm shadow-[#91C687]/10"
-          : item.highlight
-          ? [
-              "text-[#91C687] border border-[#91C687]/20",
-              "hover:bg-[#91C687]/10 hover:text-[#91C687] hover:border-[#91C687]/40",
-            ]
-          : "text-white/55 hover:text-white hover:bg-white/[0.06] border border-transparent"
+          ? "bg-surface-3 font-semibold text-fg-1"
+          : "text-fg-2 hover:text-fg-1 hover:bg-surface-hover"
       )}
     >
       {/* Icon */}
@@ -262,11 +254,7 @@ function SidebarNavItem({ item, isActive, collapsed }: NavItemProps) {
         className={cn(
           "shrink-0 transition-colors duration-200",
           collapsed ? "w-5 h-5" : "w-4 h-4",
-          isActive
-            ? "text-[#91C687]"
-            : item.highlight
-            ? "text-[#91C687] group-hover:text-[#91C687]"
-            : "text-current"
+          isActive ? "text-brand-fg" : "text-current"
         )}
       />
 
@@ -275,7 +263,7 @@ function SidebarNavItem({ item, isActive, collapsed }: NavItemProps) {
         <>
           <span className="flex-1 truncate">{item.label}</span>
           {typeof item.badge === "number" && item.badge > 0 && (
-            <span className="flex items-center justify-center min-w-[20px] h-5 rounded-full bg-[#91C687] text-[10px] font-bold text-white px-1.5 shadow-sm shadow-[#91C687]/30">
+            <span className="flex items-center justify-center min-w-[20px] h-5 rounded-full bg-brand text-[10px] font-semibold text-on-brand px-1.5">
               {item.badge > 9 ? "9+" : item.badge}
             </span>
           )}
@@ -284,12 +272,12 @@ function SidebarNavItem({ item, isActive, collapsed }: NavItemProps) {
 
       {/* Dot badge (collapsed) */}
       {collapsed && typeof item.badge === "number" && item.badge > 0 && (
-        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#91C687] shadow-sm shadow-[#91C687]/50" />
+        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand shadow-2" />
       )}
 
       {/* Active indicator line */}
       {isActive && !collapsed && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#91C687] rounded-r-full" />
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-brand rounded-full" />
       )}
     </Link>
   );
@@ -310,7 +298,7 @@ function CollapseButton({
       onClick={onClick}
       aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       className={cn(
-        "flex items-center justify-center w-6 h-6 rounded-md text-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 shrink-0",
+        "flex items-center justify-center w-6 h-6 rounded-md text-fg-3 hover:text-fg-1 hover:bg-surface-hover transition-all duration-200 shrink-0",
         collapsed ? "mx-auto" : "ml-auto"
       )}
     >
@@ -351,7 +339,7 @@ function MobileOverlay({ isOpen, onClose, children }: MobileOverlayProps) {
       {/* Backdrop */}
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden",
+          "fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 lg:hidden",
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
         onClick={onClose}
@@ -418,7 +406,7 @@ export function Sidebar({
     return (
       <aside
         className={cn(
-          "flex flex-col h-screen bg-[#263228] border-r border-white/[0.07] transition-all duration-300",
+          "flex flex-col h-screen bg-surface border-r border-stroke-2 transition-all duration-300",
           effectiveCollapsed ? "w-[68px]" : "w-[240px]",
           className
         )}
@@ -426,24 +414,24 @@ export function Sidebar({
         {/* ── Logo + collapse button ── */}
         <div
           className={cn(
-            "flex items-center h-16 px-4 border-b border-white/[0.07] shrink-0",
+            "flex items-center h-16 px-4 border-b border-stroke-2 shrink-0",
             effectiveCollapsed ? "justify-center px-2" : "gap-3"
           )}
         >
           {/* Logo mark */}
           <Link
             href="/dashboard"
-            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#91C687] to-[#785964] shadow-lg shadow-[#91C687]/30 shrink-0 hover:shadow-[#91C687]/50 transition-shadow duration-200"
+            className="bg-brand flex items-center justify-center w-8 h-8 rounded-lg shadow-8 shrink-0 transition-shadow duration-200"
             aria-label="Pledge. Dashboard"
           >
-            <Zap className="w-4 h-4 text-white" />
+            <Zap className="w-4 h-4 text-fg-1" />
           </Link>
 
           {!effectiveCollapsed && (
             <>
               <Link
                 href="/dashboard"
-                className="font-bold text-lg bg-gradient-to-r from-[#D9F6FF] via-[#AFC2D5] to-[#785964] bg-clip-text text-transparent tracking-tight hover:opacity-80 transition-opacity"
+                className="font-semibold text-lg tracking-tight hover:opacity-80 transition-opacity text-fg-1"
               >
                 Pledge.
               </Link>
@@ -457,7 +445,7 @@ export function Sidebar({
           {effectiveCollapsed && (
             <button
               onClick={() => setCollapsed(false)}
-              className="absolute right-0 translate-x-full top-5 flex items-center justify-center w-5 h-6 rounded-r-md bg-[#263228] border border-l-0 border-white/[0.07] text-white/30 hover:text-white transition-colors z-10"
+              className="absolute right-0 translate-x-full top-5 flex items-center justify-center w-5 h-6 rounded-r-md bg-surface border border-l-0 border-stroke-2 text-fg-3 hover:text-fg-1 transition-colors z-10"
               aria-label="Expand sidebar"
             >
               <ChevronRight className="w-3 h-3" />
@@ -491,20 +479,20 @@ export function Sidebar({
           {/* Divider before admin */}
           {isAdmin && (
             <div className="pt-2 pb-1">
-              <div className="h-px bg-white/[0.05] mx-2" />
+              <div className="h-px bg-surface mx-2" />
             </div>
           )}
         </nav>
 
         {/* ── XP Progress Bar ── */}
-        <div className="border-t border-white/[0.07] shrink-0">
+        <div className="border-t border-stroke-2 shrink-0">
           <XpProgressBar xp={resolvedXp} collapsed={effectiveCollapsed} />
         </div>
 
         {/* ── User Profile Footer ── */}
         <div
           className={cn(
-            "flex items-center border-t border-white/[0.07] shrink-0",
+            "flex items-center border-t border-stroke-2 shrink-0",
             effectiveCollapsed
               ? "justify-center px-2 py-3"
               : "gap-3 px-4 py-3"
@@ -514,12 +502,12 @@ export function Sidebar({
             appearance={{
               elements: {
                 avatarBox:
-                  "w-8 h-8 ring-1 ring-[#91C687]/25 hover:ring-[#91C687]/50 transition-all duration-200",
+                  "w-8 h-8 ring-1 ring-brand hover:ring-brand transition-all duration-200",
                 userButtonPopoverCard:
-                  "bg-[#263228] border border-white/10 shadow-2xl shadow-black/60",
-                userButtonPopoverActions: "text-white",
+                  "bg-surface border border-stroke-2 shadow-28",
+                userButtonPopoverActions: "text-fg-1",
                 userButtonPopoverActionButton:
-                  "text-white/70 hover:text-white hover:bg-white/5",
+                  "text-fg-2 hover:text-fg-1 hover:bg-surface-hover",
                 userButtonPopoverFooter: "hidden",
               },
             }}
@@ -527,13 +515,13 @@ export function Sidebar({
 
           {!effectiveCollapsed && (
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white truncate">
+              <p className="text-sm font-semibold text-fg-1 truncate">
                 {resolvedName}
               </p>
               {levelLabel ? (
-                <p className="text-xs text-white/35 truncate">{levelLabel}</p>
+                <p className="text-xs text-fg-3 truncate">{levelLabel}</p>
               ) : (
-                <p className="text-xs text-white/35 truncate">
+                <p className="text-xs text-fg-3 truncate">
                   {getLevelTitle(levelFromXp(resolvedXp))} ·{" "}
                   {resolvedXp.toLocaleString()} XP
                 </p>
@@ -543,7 +531,7 @@ export function Sidebar({
 
           {!effectiveCollapsed && (
             <button
-              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg text-white/25 hover:text-white/70 hover:bg-white/5 transition-colors"
+              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg text-fg-disabled hover:text-fg-2 hover:bg-surface-hover transition-colors"
               aria-label="Sign out"
               title="Sign out"
             >
@@ -564,7 +552,7 @@ export function Sidebar({
 
       {/* Mobile toggle button — shown below lg */}
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 flex items-center justify-center w-9 h-9 rounded-xl bg-[#263228] border border-white/10 text-white/60 hover:text-white shadow-lg shadow-black/40 transition-colors"
+        className="lg:hidden fixed top-4 left-4 z-50 flex items-center justify-center w-9 h-9 rounded-lg bg-surface border border-stroke-2 text-fg-2 hover:text-fg-1 shadow-8 transition-colors"
         onClick={() => setMobileOpen(true)}
         aria-label="Open sidebar"
       >

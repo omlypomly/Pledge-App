@@ -3,14 +3,12 @@ import { cn } from "@/lib/utils";
 
 const Card = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { glow?: boolean }
->(({ className, glow = false, ...props }, ref) => (
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
       "rounded-lg border border-stroke-2 bg-surface text-fg-1 shadow-4",
-      // Deprecated: kept until pages stop passing it. Now a plain brand outline.
-      glow && "border-brand",
       className
     )}
     {...props}

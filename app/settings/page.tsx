@@ -35,16 +35,16 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#303D31] py-8 px-4">
+    <div className="min-h-screen bg-canvas py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-8">Settings</h1>
+        <h1 className="text-3xl font-semibold text-fg-1 mb-8">Settings</h1>
 
         <div className="space-y-6">
           {/* Profile Settings */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <User className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <User className="w-4 h-4 text-brand-fg" />
                 Profile
               </CardTitle>
             </CardHeader>
@@ -55,8 +55,8 @@ export default function SettingsPage() {
                   <AvatarFallback>{user?.firstName?.[0]}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm text-white/60">Profile photo is managed by your Clerk account</p>
-                  <p className="text-xs text-white/40">{user?.emailAddresses[0]?.emailAddress}</p>
+                  <p className="text-sm text-fg-2">Profile photo is managed by your Clerk account</p>
+                  <p className="text-xs text-fg-3">{user?.emailAddresses[0]?.emailAddress}</p>
                 </div>
               </div>
 
@@ -99,10 +99,10 @@ export default function SettingsPage() {
           </Card>
 
           {/* Notification Settings */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <Bell className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <Bell className="w-4 h-4 text-brand-fg" />
                 Notifications
               </CardTitle>
             </CardHeader>
@@ -114,17 +114,17 @@ export default function SettingsPage() {
                 { label: "Challenge updates", desc: "New participants, chat messages", enabled: false },
                 { label: "Payout notifications", desc: "When prizes are distributed", enabled: true },
               ].map((notif) => (
-                <div key={notif.label} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                <div key={notif.label} className="flex items-center justify-between py-2 border-b border-stroke-2 last:border-0">
                   <div>
-                    <div className="text-sm font-medium text-white">{notif.label}</div>
-                    <div className="text-xs text-white/40">{notif.desc}</div>
+                    <div className="text-sm font-medium text-fg-1">{notif.label}</div>
+                    <div className="text-xs text-fg-3">{notif.desc}</div>
                   </div>
                   <button
                     className={`w-10 h-5 rounded-full transition-colors ${
-                      notif.enabled ? "bg-[#91C687]" : "bg-white/20"
+                      notif.enabled ? "bg-brand" : "bg-surface-3"
                     }`}
                   >
-                    <div className={`w-4 h-4 rounded-full bg-white mx-auto transition-transform ${notif.enabled ? "translate-x-2.5" : "-translate-x-2.5"}`} />
+                    <div className={`w-4 h-4 rounded-full bg-fg-1 mx-auto transition-transform ${notif.enabled ? "translate-x-2.5" : "-translate-x-2.5"}`} />
                   </button>
                 </div>
               ))}
@@ -132,52 +132,52 @@ export default function SettingsPage() {
           </Card>
 
           {/* Payment Settings */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <CreditCard className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <CreditCard className="w-4 h-4 text-brand-fg" />
                 Payment & Payouts
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-fg-2">
                 Connect your Stripe account to receive winnings directly to your bank.
               </p>
               <Button variant="outline" className="w-full">
                 Connect Stripe Account
               </Button>
-              <p className="text-xs text-white/30 text-center">
+              <p className="text-xs text-fg-3 text-center">
                 Powered by Stripe Connect. Your banking info is never stored on our servers.
               </p>
             </CardContent>
           </Card>
 
           {/* Legal */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <Shield className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <Shield className="w-4 h-4 text-brand-fg" />
                 Legal & Compliance
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-medium text-white">Terms of Service</div>
-                  <div className="text-xs text-white/40">Last accepted: Today</div>
+                  <div className="text-sm font-medium text-fg-1">Terms of Service</div>
+                  <div className="text-xs text-fg-3">Last accepted: Today</div>
                 </div>
                 <Badge variant="success">Accepted</Badge>
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-medium text-white">Age Verification (18+)</div>
-                  <div className="text-xs text-white/40">Required to participate</div>
+                  <div className="text-sm font-medium text-fg-1">Age Verification (18+)</div>
+                  <div className="text-xs text-fg-3">Required to participate</div>
                 </div>
                 <Badge variant="success">Verified</Badge>
               </div>
-              <div className="pt-2 flex gap-3 text-xs text-white/40">
-                <a href="/terms" className="hover:text-white/70 underline">Terms of Service</a>
-                <a href="/privacy" className="hover:text-white/70 underline">Privacy Policy</a>
+              <div className="pt-2 flex gap-3 text-xs text-fg-3">
+                <a href="/terms" className="hover:text-fg-2 underline">Terms of Service</a>
+                <a href="/privacy" className="hover:text-fg-2 underline">Privacy Policy</a>
               </div>
             </CardContent>
           </Card>

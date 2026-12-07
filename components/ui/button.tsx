@@ -22,9 +22,6 @@ const buttonVariants = cva(
         ghost:
           "text-fg-2 hover:text-fg-1 hover:bg-surface-hover active:bg-surface-pressed",
         link: "h-auto px-0 font-normal text-brand-fg underline-offset-4 hover:underline",
-        // Deprecated alias for the primary button, kept until pages stop using it.
-        gradient:
-          "bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-pressed",
         success:
           "bg-success text-white hover:opacity-90 active:opacity-80",
       },

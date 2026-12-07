@@ -6,81 +6,81 @@ const BADGE_CONFIG = {
     icon: Trophy,
     label: "Perfect Challenger",
     desc: "Completed all milestones without missing one",
-    color: "text-cyan-400",
-    bg: "bg-cyan-400/10",
-    border: "border-cyan-400/30",
+    color: "text-info",
+    bg: "bg-info-subtle",
+    border: "border-info",
   },
   COMEBACK_KING: {
     icon: Crown,
     label: "Comeback King",
     desc: "Won after being on the edge of elimination",
-    color: "text-yellow-400",
-    bg: "bg-yellow-400/10",
-    border: "border-yellow-400/30",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
+    border: "border-warning",
   },
   LAST_SURVIVOR: {
     icon: Zap,
     label: "Last Survivor",
     desc: "Only winner in a challenge",
-    color: "text-amber-400",
-    bg: "bg-amber-400/10",
-    border: "border-amber-400/30",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
+    border: "border-warning",
   },
   CONSISTENCY_MASTER: {
     icon: Flame,
     label: "Consistency Master",
     desc: "Maintained a 10+ day streak",
-    color: "text-orange-400",
-    bg: "bg-orange-400/10",
-    border: "border-orange-400/30",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
+    border: "border-warning",
   },
   FIRST_WIN: {
     icon: Star,
     label: "First Win",
     desc: "Won your first challenge",
-    color: "text-yellow-400",
-    bg: "bg-yellow-400/10",
-    border: "border-yellow-400/30",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
+    border: "border-warning",
   },
   SOCIAL_BUTTERFLY: {
     icon: Users,
     label: "Social Butterfly",
     desc: "Joined 5 or more challenges",
-    color: "text-[#785964]",
-    bg: "bg-[#785964]/10",
-    border: "border-[#785964]/30",
+    color: "text-fg-2",
+    bg: "bg-surface-3",
+    border: "border-stroke-2",
   },
   HIGH_ROLLER: {
     icon: DollarSign,
     label: "High Roller",
     desc: "Staked over $500 in challenges",
-    color: "text-emerald-400",
-    bg: "bg-emerald-400/10",
-    border: "border-emerald-400/30",
+    color: "text-success",
+    bg: "bg-success-subtle",
+    border: "border-success",
   },
   STREAK_MASTER: {
     icon: Flame,
     label: "Streak Master",
     desc: "Reached a 30-day streak",
-    color: "text-[#91C687]",
-    bg: "bg-[#91C687]/10",
-    border: "border-[#91C687]/30",
+    color: "text-brand-fg",
+    bg: "bg-brand-subtle",
+    border: "border-brand",
   },
   EARLY_ADOPTER: {
     icon: Rocket,
     label: "Early Adopter",
     desc: "Joined Pledge. in the first month",
-    color: "text-blue-400",
-    bg: "bg-blue-400/10",
-    border: "border-blue-400/30",
+    color: "text-info",
+    bg: "bg-info-subtle",
+    border: "border-info",
   },
   REFERRAL_KING: {
     icon: Handshake,
     label: "Referral King",
     desc: "Invited 5 or more friends",
-    color: "text-green-400",
-    bg: "bg-green-400/10",
-    border: "border-green-400/30",
+    color: "text-success",
+    bg: "bg-success-subtle",
+    border: "border-success",
   },
 };
 
@@ -95,7 +95,7 @@ export default function BadgeShowcase({ earnedBadges, showAll = false }: BadgeSh
 
   if (displayed.length === 0 && !showAll) {
     return (
-      <div className="text-center py-6 text-white/30 text-sm">
+      <div className="text-center py-6 text-fg-3 text-sm">
         No badges yet — complete challenges to earn them
       </div>
     );
@@ -115,16 +115,16 @@ export default function BadgeShowcase({ earnedBadges, showAll = false }: BadgeSh
             className={`p-3 rounded-xl border transition-all ${
               earned
                 ? `${config.bg} ${config.border}`
-                : "bg-white/3 border-white/5 opacity-30 grayscale"
+                : "bg-surface border-stroke-2 opacity-40 grayscale"
             }`}
           >
             <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center mb-2`}>
-              <Icon className={`w-4 h-4 ${earned ? config.color : "text-white/30"}`} />
+              <Icon className={`w-4 h-4 ${earned ? config.color : "text-fg-3"}`} />
             </div>
-            <div className={`text-sm font-semibold ${earned ? "text-white" : "text-white/30"}`}>
+            <div className={`text-sm font-semibold ${earned ? "text-fg-1" : "text-fg-3"}`}>
               {config.label}
             </div>
-            <div className="text-xs text-white/40 mt-0.5">{config.desc}</div>
+            <div className="text-xs text-fg-3 mt-0.5">{config.desc}</div>
           </div>
         );
       })}

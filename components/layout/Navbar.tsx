@@ -63,11 +63,11 @@ function NavLogo({ showText = true }: { showText?: boolean }) {
       className="flex items-center gap-2.5 shrink-0 group"
       aria-label="Pledge. home"
     >
-      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#91C687] to-[#785964] shadow-lg shadow-[#91C687]/30 group-hover:shadow-[#91C687]/50 transition-shadow duration-200">
-        <Trophy className="w-4 h-4 text-white" />
+      <div className="bg-brand flex items-center justify-center w-8 h-8 rounded-lg shadow-8 transition-shadow duration-200">
+        <Trophy className="w-4 h-4 text-fg-1" />
       </div>
       {showText && (
-        <span className="font-bold text-lg bg-gradient-to-r from-[#D9F6FF] via-[#AFC2D5] to-[#785964] bg-clip-text text-transparent tracking-tight">
+        <span className="font-semibold text-lg tracking-tight text-fg-1">
           Pledge.
         </span>
       )}
@@ -96,12 +96,12 @@ function NotificationBell({ count = 0 }: { count?: number }) {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative flex items-center justify-center w-9 h-9 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors"
+        className="relative flex items-center justify-center w-9 h-9 rounded-lg text-fg-3 hover:text-fg-1 hover:bg-surface-hover transition-colors"
         aria-label={`Notifications${count > 0 ? ` (${count} unread)` : ""}`}
       >
         <Bell className="w-4.5 h-4.5 w-[18px] h-[18px]" />
         {count > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex items-center justify-center min-w-[16px] h-4 rounded-full bg-[#91C687] text-[10px] font-bold text-white px-1 shadow-lg shadow-[#91C687]/30">
+          <span className="absolute top-1.5 right-1.5 flex items-center justify-center min-w-[16px] h-4 rounded-full bg-brand text-[10px] font-semibold text-fg-1 px-1 shadow-8">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -109,13 +109,13 @@ function NotificationBell({ count = 0 }: { count?: number }) {
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-[#263228] border border-white/[0.08] shadow-2xl shadow-black/60 overflow-hidden z-50">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-            <span className="text-sm font-semibold text-white">
+        <div className="absolute right-0 top-full mt-2 w-80 rounded-lg bg-surface border border-stroke-2 shadow-28 overflow-hidden z-50">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-stroke-2">
+            <span className="text-sm font-semibold text-fg-1">
               Notifications
             </span>
             {count > 0 && (
-              <span className="text-xs text-[#91C687] hover:text-[#91C687] cursor-pointer font-medium">
+              <span className="text-xs text-brand-fg hover:text-brand-fg cursor-pointer font-medium">
                 Mark all read
               </span>
             )}
@@ -123,16 +123,16 @@ function NotificationBell({ count = 0 }: { count?: number }) {
 
           {count === 0 ? (
             <div className="px-4 py-8 text-center">
-              <Bell className="w-8 h-8 text-white/15 mx-auto mb-2" />
-              <p className="text-sm text-white/35 font-medium">
+              <Bell className="w-8 h-8 text-fg-disabled mx-auto mb-2" />
+              <p className="text-sm text-fg-3 font-medium">
                 No notifications
               </p>
-              <p className="text-xs text-white/20 mt-0.5">
+              <p className="text-xs text-fg-disabled mt-0.5">
                 You&apos;re all caught up!
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.04]">
+            <div className="divide-y divide-stroke-2">
               {/* Sample notifications — in production, map real data */}
               {[
                 {
@@ -162,35 +162,35 @@ function NotificationBell({ count = 0 }: { count?: number }) {
                   <div
                     key={i}
                     className={cn(
-                      "flex gap-3 px-4 py-3.5 hover:bg-white/[0.03] cursor-pointer transition-colors",
-                      n.unread && "bg-[#91C687]/[0.04]"
+                      "flex gap-3 px-4 py-3.5 hover:bg-surface-hover cursor-pointer transition-colors",
+                      n.unread && "bg-brand-subtle"
                     )}
                   >
                     <span className="text-lg shrink-0 mt-0.5">{n.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-white truncate">
+                        <p className="text-sm font-semibold text-fg-1 truncate">
                           {n.title}
                         </p>
                         {n.unread && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#91C687] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
                         )}
                       </div>
-                      <p className="text-xs text-white/45 leading-relaxed mt-0.5 line-clamp-2">
+                      <p className="text-xs text-fg-3 leading-relaxed mt-0.5 line-clamp-2">
                         {n.body}
                       </p>
-                      <p className="text-[10px] text-white/25 mt-1">{n.time}</p>
+                      <p className="text-[10px] text-fg-disabled mt-1">{n.time}</p>
                     </div>
                   </div>
                 ))}
             </div>
           )}
 
-          <div className="px-4 py-3 border-t border-white/[0.06]">
+          <div className="px-4 py-3 border-t border-stroke-2">
             <Link
               href="/notifications"
               onClick={() => setOpen(false)}
-              className="block text-center text-xs font-medium text-[#91C687] hover:text-[#91C687] transition-colors"
+              className="block text-center text-xs font-medium text-brand-fg hover:text-brand-fg transition-colors"
             >
               View all notifications
             </Link>
@@ -222,7 +222,7 @@ function MobileMenu({
   if (!isOpen) return null;
 
   return (
-    <div className="md:hidden border-t border-white/[0.06] bg-[#263228]/98 backdrop-blur-xl">
+    <div className="md:hidden border-t border-stroke-2 bg-surface">
       <nav className="px-4 py-3 space-y-1">
         {links.map((link) => {
           const isActive = link.exact
@@ -237,13 +237,13 @@ function MobileMenu({
               className={cn(
                 "flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-[#91C687]/15 text-[#91C687]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
+                  ? "bg-brand-subtle text-brand-fg"
+                  : "text-fg-2 hover:text-fg-1 hover:bg-surface-hover"
               )}
             >
               <span>{link.label}</span>
               {link.badge && link.badge > 0 && (
-                <span className="flex items-center justify-center min-w-[20px] h-5 rounded-full bg-[#91C687] text-[10px] font-bold text-white px-1.5">
+                <span className="flex items-center justify-center min-w-[20px] h-5 rounded-full bg-brand text-[10px] font-semibold text-fg-1 px-1.5">
                   {link.badge > 9 ? "9+" : link.badge}
                 </span>
               )}
@@ -253,18 +253,18 @@ function MobileMenu({
       </nav>
 
       {!isSignedIn && (
-        <div className="px-4 pb-4 pt-2 flex flex-col gap-2 border-t border-white/[0.06] mt-1">
+        <div className="px-4 pb-4 pt-2 flex flex-col gap-2 border-t border-stroke-2 mt-1">
           <Link
             href="/sign-in"
             onClick={onClose}
-            className="block px-4 py-2.5 text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 rounded-lg text-center transition-colors"
+            className="block px-4 py-2.5 text-sm font-medium text-fg-2 hover:text-fg-1 hover:bg-surface-hover rounded-lg text-center transition-colors"
           >
             Sign In
           </Link>
           <Link
             href="/sign-up"
             onClick={onClose}
-            className="block px-4 py-2.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-[#91C687] to-[#785964] text-white text-center"
+            className="bg-brand block px-4 py-2.5 text-sm font-semibold rounded-lg text-fg-1 text-center"
           >
             Get Started
           </Link>
@@ -316,7 +316,7 @@ export function Navbar({
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-[#303D31]/85 backdrop-blur-xl border-b border-white/[0.06] shadow-lg shadow-black/40"
+          ? "bg-canvas border-b border-stroke-2 shadow-8"
           : "bg-transparent",
         className
       )}
@@ -342,18 +342,18 @@ export function Navbar({
                   className={cn(
                     "relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
                     isActive
-                      ? "text-white bg-[#91C687]/10"
-                      : "text-white/55 hover:text-white hover:bg-white/5"
+                      ? "text-fg-1 bg-brand-subtle"
+                      : "text-fg-3 hover:text-fg-1 hover:bg-surface-hover"
                   )}
                 >
                   {link.label}
                   {link.badge && link.badge > 0 && (
-                    <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-[#91C687] text-[10px] font-bold text-white px-1">
+                    <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-brand text-[10px] font-semibold text-fg-1 px-1">
                       {link.badge > 9 ? "9+" : link.badge}
                     </span>
                   )}
                   {isActive && (
-                    <span className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-[#91C687] to-[#785964] rounded-full" />
+                    <span className="bg-brand absolute inset-x-3 -bottom-0.5 h-px rounded-full" />
                   )}
                 </Link>
               );
@@ -365,16 +365,16 @@ export function Navbar({
             {!isLoaded ? (
               /* Loading skeleton */
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-white/5 animate-pulse" />
-                <div className="w-20 h-8 rounded-lg bg-white/5 animate-pulse hidden sm:block" />
+                <div className="w-8 h-8 rounded-full bg-surface animate-pulse" />
+                <div className="w-20 h-8 rounded-lg bg-surface animate-pulse hidden sm:block" />
               </div>
             ) : isSignedIn ? (
               /* Authenticated state */
               <>
                 {/* XP / streak indicator */}
-                <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/15">
-                  <Flame className="w-3.5 h-3.5 text-orange-400" />
-                  <span className="text-xs font-semibold text-orange-300">
+                <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-warning-subtle border border-stroke-2">
+                  <Flame className="w-3.5 h-3.5 text-warning" />
+                  <span className="text-xs font-semibold text-warning">
                     {user?.publicMetadata?.streak
                       ? `${user.publicMetadata.streak}d streak`
                       : "Start streak"}
@@ -387,8 +387,8 @@ export function Navbar({
                   className={cn(
                     "hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
                     pathname.startsWith("/dashboard")
-                      ? "text-[#91C687] bg-[#91C687]/10"
-                      : "text-white/50 hover:text-white hover:bg-white/5"
+                      ? "text-brand-fg bg-brand-subtle"
+                      : "text-fg-3 hover:text-fg-1 hover:bg-surface-hover"
                   )}
                 >
                   <LayoutDashboard className="w-4 h-4" />
@@ -403,11 +403,11 @@ export function Navbar({
                   appearance={{
                     elements: {
                       avatarBox:
-                        "w-8 h-8 ring-2 ring-[#91C687]/30 hover:ring-[#91C687]/60 transition-all duration-200",
-                      userButtonPopoverCard: "bg-[#263228] border border-white/10",
-                      userButtonPopoverActions: "text-white",
+                        "w-8 h-8 ring-2 ring-brand hover:ring-brand transition-all duration-200",
+                      userButtonPopoverCard: "bg-surface border border-stroke-2",
+                      userButtonPopoverActions: "text-fg-1",
                       userButtonPopoverActionButton:
-                        "text-white/70 hover:text-white hover:bg-white/5",
+                        "text-fg-2 hover:text-fg-1 hover:bg-surface-hover",
                       userButtonPopoverFooter: "hidden",
                     },
                   }}
@@ -418,13 +418,13 @@ export function Navbar({
               <>
                 <Link
                   href="/sign-in"
-                  className="hidden sm:block px-4 py-2 text-sm font-medium text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                  className="hidden sm:block px-4 py-2 text-sm font-medium text-fg-2 hover:text-fg-1 hover:bg-surface-hover rounded-lg transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/sign-up"
-                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-[#91C687] to-[#785964] hover:from-[#91C687] hover:to-[#785964] text-white transition-all duration-200 shadow-lg shadow-[#91C687]/20 hover:shadow-[#91C687]/35"
+                  className="bg-brand flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg text-fg-1 transition-all duration-200 shadow-8"
                 >
                   Get Started
                   <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
@@ -434,7 +434,7 @@ export function Navbar({
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-fg-3 hover:text-fg-1 hover:bg-surface-hover transition-colors"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}

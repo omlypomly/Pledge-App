@@ -26,11 +26,11 @@ interface MilestoneTimelineProps {
 }
 
 const statusConfig = {
-  PENDING: { icon: Circle, color: "text-white/30", bg: "bg-white/10 border-white/10", label: "Upcoming" },
-  ACTIVE: { icon: Clock, color: "text-yellow-400", bg: "bg-yellow-400/10 border-yellow-400/30", label: "Active" },
-  COMPLETED: { icon: CheckCircle, color: "text-emerald-400", bg: "bg-emerald-400/10 border-emerald-400/30", label: "Completed" },
-  FAILED: { icon: XCircle, color: "text-red-400", bg: "bg-red-400/10 border-red-400/30", label: "Failed" },
-  SKIPPED: { icon: AlertCircle, color: "text-gray-400", bg: "bg-gray-400/10 border-gray-400/10", label: "Skipped" },
+  PENDING: { icon: Circle, color: "text-fg-3", bg: "bg-surface border-stroke-2", label: "Upcoming" },
+  ACTIVE: { icon: Clock, color: "text-brand-fg", bg: "bg-surface border-brand", label: "Active" },
+  COMPLETED: { icon: CheckCircle, color: "text-success", bg: "bg-surface border-stroke-2", label: "Completed" },
+  FAILED: { icon: XCircle, color: "text-danger", bg: "bg-surface border-stroke-2", label: "Failed" },
+  SKIPPED: { icon: AlertCircle, color: "text-fg-3", bg: "bg-surface border-stroke-2", label: "Skipped" },
 };
 
 export default function MilestoneTimeline({
@@ -59,20 +59,18 @@ export default function MilestoneTimeline({
               </div>
               {!isLast && (
                 <div className={`w-0.5 flex-1 my-1 ${
-                  milestone.status === "COMPLETED" ? "bg-emerald-400/30" : "bg-white/10"
+                  milestone.status === "COMPLETED" ? "bg-success" : "bg-stroke-2"
                 }`} />
               )}
             </div>
 
             {/* Content */}
-            <div className={`flex-1 pb-6 ${isLast ? "" : ""}`}>
-              <div className={`p-4 rounded-xl border transition-all ${config.bg} ${
-                milestone.status === "ACTIVE" ? "ring-1 ring-yellow-400/20" : ""
-              }`}>
+            <div className="flex-1 pb-6">
+              <div className={`p-4 rounded-lg border shadow-2 ${config.bg}`}>
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-medium text-white/40">Milestone {milestone.orderIndex}</span>
+                      <span className="text-xs font-medium text-fg-3">Milestone {milestone.orderIndex}</span>
                       <Badge
                         variant={
                           milestone.status === "COMPLETED" ? "success" :
@@ -85,33 +83,33 @@ export default function MilestoneTimeline({
                         {config.label}
                       </Badge>
                     </div>
-                    <h3 className="font-semibold text-white">{milestone.title}</h3>
+                    <h3 className="font-semibold text-fg-1">{milestone.title}</h3>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className={`text-xs ${isPast && milestone.status === "PENDING" ? "text-red-400" : "text-white/50"}`}>
+                    <div className={`text-xs ${isPast && milestone.status === "PENDING" ? "text-danger" : "text-fg-3"}`}>
                       {formatDate(milestone.deadline)}
                     </div>
                     {milestone.targetValue && (
-                      <div className="text-xs text-[#91C687] font-medium mt-0.5">
+                      <div className="text-xs text-brand-fg font-medium mt-0.5">
                         Target: {milestone.targetValue} {milestone.targetUnit}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <p className="text-sm text-white/60 mb-3">{milestone.description}</p>
+                <p className="text-sm text-fg-2 mb-3">{milestone.description}</p>
 
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-3 text-xs text-white/40">
-                    <span className="text-emerald-400">{milestone.completedCount} completed</span>
+                  <div className="flex gap-3 text-xs text-fg-3">
+                    <span className="text-success">{milestone.completedCount} completed</span>
                     {milestone.failedCount > 0 && (
-                      <span className="text-red-400">{milestone.failedCount} failed</span>
+                      <span className="text-danger">{milestone.failedCount} failed</span>
                     )}
                   </div>
 
                   {canSubmit && (
                     <Link href={`/challenges/${challengeId}/submit?milestoneId=${milestone.id}`}>
-                      <Button size="sm" className="bg-[#91C687] hover:bg-[#91C687] text-xs h-8">
+                      <Button size="sm" className="bg-brand hover:bg-brand text-xs h-8">
                         <Upload className="w-3 h-3 mr-1" />
                         Submit Proof
                       </Button>
