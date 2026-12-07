@@ -3,6 +3,7 @@ import { LandingHeader } from "@/components/landing/LandingHeader";
 import { Hero } from "@/components/landing/Hero";
 import { Steps } from "@/components/landing/Steps";
 import { FinalCta } from "@/components/landing/FinalCta";
+import { MoneyRain } from "@/components/landing/MoneyRain";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default async function LandingPage() {
@@ -11,6 +12,7 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-fg-1">
+      <MoneyRain />
       <LandingHeader />
       <main>
         <Hero startHref={startHref} />
