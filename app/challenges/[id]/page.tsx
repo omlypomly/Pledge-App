@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { getChallengeById, startChallenge } from "@/lib/actions/challenges";
 import { StakeBanner } from "@/components/challenges/StakeBanner";
+import VotingCard from "@/components/challenges/VotingCard";
+import { getSubmissionsForVoting } from "@/lib/actions/submissions";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +130,12 @@ export default async function ChallengePage({
       ? netPool / activeWinners
       : 0;
 
+  // Check-ins from other people that are waiting on this user's vote.
+  const votesNeeded =
+    challenge.status === "ACTIVE" && myParticipant?.status === "ACTIVE"
+      ? await getSubmissionsForVoting(id)
+      : [];
+
   // Fetch recent chat messages for activity feed
   const chatMessages = await prisma.chatMessage.findMany({
     where: { challengeId: id },
@@ -225,6 +233,19 @@ export default async function ChallengePage({
               stakeParam={stakeParam}
             />
           </div>
+        )}
+        {votesNeeded.length > 0 && (
+          <section id="votes" className="mb-8 scroll-mt-6">
+            <h2 className="text-subtitle font-bold">Needs your vote</h2>
+            <p className="mb-4 text-body text-fg-3">
+              The AI wasn&apos;t sure about these check-ins. Look at the proof and decide whether it counts.
+            </p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {votesNeeded.map((submission) => (
+                <VotingCard key={submission.id} submission={submission} />
+              ))}
+            </div>
+          </section>
         )}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
           {/* Main content with tabs */}

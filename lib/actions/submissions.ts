@@ -135,7 +135,7 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
 
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },
-    include: { milestone: true },
+    include: { milestone: true, participant: true },
   });
 
   if (!submission) throw new Error("Submission not found");
@@ -183,13 +183,24 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
   const totalVotes = updated.communityApprove + updated.communityReject;
   const approveRatio = updated.communityApprove / Math.max(totalVotes, 1);
 
+  // Small challenges may have fewer than 3 other active people, so the quorum
+  // shrinks to however many can vote. Otherwise the check-in would never resolve.
+  const eligibleVoters = await prisma.participant.count({
+    where: {
+      challengeId: submission.challengeId,
+      status: "ACTIVE",
+      id: { not: submission.participantId },
+    },
+  });
+  const quorum = Math.max(1, Math.min(3, eligibleVoters));
+
   let finalStatus = updated.status;
-  if (totalVotes >= 3) {
+  if (totalVotes >= quorum) {
     if (approveRatio >= 0.6) {
       finalStatus = "APPROVED";
     } else if (approveRatio <= 0.4) {
       finalStatus = "REJECTED";
-    } else if (totalVotes >= 5) {
+    } else if (totalVotes >= Math.max(quorum, 5) || totalVotes >= eligibleVoters) {
       finalStatus = "DISPUTE";
     }
   }
@@ -205,14 +216,20 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
         where: { id: submission.milestoneId },
         data: { completedCount: { increment: 1 } },
       });
+      // XP goes to the person whose check-in was approved, not the voter.
+      await prisma.participant.update({
+        where: { id: submission.participantId },
+        data: { lastSubmissionAt: new Date(), xpEarned: { increment: 100 } },
+      });
       await prisma.user.update({
-        where: { id: user.id },
+        where: { id: submission.participant.userId },
         data: { xp: { increment: 100 } },
       });
     }
   }
 
   revalidatePath(`/challenges/${submission.challengeId}`);
+  revalidatePath("/dashboard");
   return { success: true, newStatus: finalStatus };
 }
 

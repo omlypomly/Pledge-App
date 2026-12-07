@@ -26,7 +26,6 @@ import {
   ArrowRight,
   Zap,
   ThumbsUp,
-  ThumbsDown,
 } from "lucide-react";
 import { formatDistanceToNow, differenceInDays } from "date-fns";
 
@@ -448,34 +447,12 @@ export default async function DashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="success"
-                          size="sm"
-                          className="flex-1 h-7 text-xs"
-                          asChild
-                        >
-                          <Link
-                            href={`/challenges/${submission.challengeId}`}
-                          >
-                            <ThumbsUp className="w-3 h-3" />
-                            Vote
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          className="flex-1 h-7 text-xs"
-                          asChild
-                        >
-                          <Link
-                            href={`/challenges/${submission.challengeId}`}
-                          >
-                            <ThumbsDown className="w-3 h-3" />
-                            Reject
-                          </Link>
-                        </Button>
-                      </div>
+                      <Button variant="outline" size="sm" className="w-full" asChild>
+                        <Link href={`/challenges/${submission.challengeId}#votes`}>
+                          <ThumbsUp className="w-3 h-3" />
+                          Review and vote
+                        </Link>
+                      </Button>
                     </div>
                   ))}
                 </CardContent>
