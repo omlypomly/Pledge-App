@@ -27,7 +27,7 @@ export default function RootLayout({
           colorPrimary: "#91c687",
           colorBackground: "#292929",
           colorInputBackground: "#1f1f1f",
-          borderRadius: "4px",
+          borderRadius: "8px",
           fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
         },
       }}
@@ -44,7 +44,7 @@ export default function RootLayout({
               style: {
                 background: "var(--surface)",
                 border: "1px solid var(--stroke-2)",
-                borderRadius: "4px",
+                borderRadius: "8px",
                 boxShadow: "var(--shadow-16)",
                 color: "var(--fg-1)",
               },

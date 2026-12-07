@@ -4,13 +4,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-body font-semibold transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-accessible disabled:pointer-events-none disabled:bg-surface-3 disabled:text-fg-disabled disabled:border-transparent [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-body font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-accessible disabled:pointer-events-none disabled:bg-surface-3 disabled:text-fg-disabled disabled:border-transparent [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         // Primary action. Use once per view.
         default:
-          "bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-pressed",
+          "bg-brand text-on-brand shadow-[0_2px_0_0_var(--brand-pressed)] hover:bg-brand-hover active:bg-brand-pressed active:shadow-none",
         destructive:
           "bg-danger text-white hover:opacity-90 active:opacity-80",
         // Fluent "secondary" button: bordered neutral surface.
@@ -26,11 +26,11 @@ const buttonVariants = cva(
           "bg-success text-white hover:opacity-90 active:opacity-80",
       },
       size: {
-        default: "h-8 min-w-24 px-3",
+        default: "h-9 min-w-24 px-4",
         sm: "h-6 min-w-16 px-2 text-caption",
-        lg: "h-10 min-w-24 px-4 text-body-lg",
-        xl: "h-10 min-w-24 px-4 text-body-lg",
-        icon: "h-8 w-8",
+        lg: "h-11 min-w-28 px-6 text-body-lg",
+        xl: "h-12 min-w-32 px-7 text-body-lg",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: {
