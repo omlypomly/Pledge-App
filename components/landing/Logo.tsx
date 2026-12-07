@@ -1,13 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Trophy } from "lucide-react";
 
-export function Logo() {
+export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href="/" className="hover-wiggle flex items-center gap-2 rounded-md" aria-label="Pledge home">
-      <span className="wiggle-target flex h-8 w-8 items-center justify-center rounded-full bg-brand text-on-brand">
-        <Trophy className="h-4 w-4" />
-      </span>
-      <span className="text-body-lg font-bold text-fg-1">Pledge</span>
+    <Link href={href} className="hover-wiggle flex items-center rounded-md" aria-label="Pledge home">
+      <Image
+        src="/brand/wordmark.png"
+        alt="Pledge"
+        width={547}
+        height={160}
+        priority
+        className="wiggle-target h-8 w-auto"
+      />
     </Link>
   );
 }
