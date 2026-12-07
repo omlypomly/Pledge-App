@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUser, UserButton, SignOutButton } from "@clerk/nextjs";
@@ -16,7 +17,6 @@ import {
   Shield,
   ChevronLeft,
   ChevronRight,
-  Zap,
   Star,
   LogOut,
 } from "lucide-react";
@@ -424,19 +424,20 @@ export function Sidebar({
           {/* Logo mark */}
           <Link
             href="/dashboard"
-            className="bg-brand flex items-center justify-center w-8 h-8 rounded-lg shadow-8 shrink-0 transition-shadow duration-200"
-            aria-label="Pledge. Dashboard"
+            className="flex w-8 h-8 shrink-0"
+            aria-label="Pledge dashboard"
           >
-            <Zap className="w-4 h-4 text-fg-1" />
+            <Image src="/brand/icon.png" alt="" width={32} height={32} className="h-8 w-8" />
           </Link>
 
           {!effectiveCollapsed && (
             <>
               <Link
                 href="/dashboard"
-                className="font-semibold text-lg tracking-tight hover:opacity-80 transition-opacity text-fg-1"
+                className="hover:opacity-80 transition-opacity"
+                aria-label="Pledge dashboard"
               >
-                Pledge.
+                <Image src="/brand/wordmark.png" alt="Pledge" width={547} height={160} className="h-7 w-auto" />
               </Link>
               <CollapseButton
                 collapsed={effectiveCollapsed}

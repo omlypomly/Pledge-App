@@ -1,21 +1,23 @@
+import { auth } from "@clerk/nextjs/server";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { Hero } from "@/components/landing/Hero";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { GoalExamples } from "@/components/landing/GoalExamples";
-import { Verification } from "@/components/landing/Verification";
-import { Pricing } from "@/components/landing/Pricing";
+import { Steps } from "@/components/landing/Steps";
+import { FinalCta } from "@/components/landing/FinalCta";
+import { MoneyRain } from "@/components/landing/MoneyRain";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const { userId } = await auth();
+  const startHref = userId ? "/challenges/create" : "/sign-up";
+
   return (
     <div className="min-h-screen bg-canvas text-fg-1">
+      <MoneyRain />
       <LandingHeader />
       <main>
-        <Hero />
-        <HowItWorks />
-        <GoalExamples />
-        <Verification />
-        <Pricing />
+        <Hero startHref={startHref} />
+        <Steps />
+        <FinalCta href={startHref} />
       </main>
       <LandingFooter />
     </div>

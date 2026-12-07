@@ -3,6 +3,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { validateChallenge } from "@/lib/validation/challenge";
+import { checkChallengeMakesSense } from "@/lib/ai/verification";
 import { generateInviteCode, generateInviteLink } from "@/lib/utils";
 import type { CreateChallengeInput } from "@/types";
 import { addMonths } from "date-fns";
@@ -14,14 +16,31 @@ export async function createChallenge(input: CreateChallengeInput) {
 
     const user = await prisma.user.findUnique({ where: { clerkId } });
     if (!user) return { success: false as const, error: "User not found" };
+    if (!user.ageVerified || !user.tosAccepted) {
+      return { success: false as const, error: "Finish setting up your account first." };
+    }
+
+    // Never trust the browser: run the same checks the form runs, plus the AI sense check.
+    const errors = validateChallenge(input);
+    if (Object.keys(errors).length) {
+      return { success: false as const, error: Object.values(errors)[0], errors };
+    }
+    const sense = await checkChallengeMakesSense(input);
+    if (!sense.sensible) {
+      return {
+        success: false as const,
+        error: sense.reason || "This challenge doesn't read like a goal you can prove.",
+        errors: { description: sense.reason },
+      };
+    }
 
   const inviteCode = generateInviteCode();
   const inviteLink = generateInviteLink(inviteCode);
 
   const challenge = await prisma.challenge.create({
     data: {
-      name: input.name,
-      description: input.description,
+      name: input.name.trim(),
+      description: input.description.trim(),
       goalType: input.goalType as never,
       verificationMethod: input.verificationMethod as never,
       durationMonths: input.durationMonths,
@@ -35,11 +54,11 @@ export async function createChallenge(input: CreateChallengeInput) {
       creatorId: user.id,
       milestones: {
         create: input.milestones.map((m, i) => ({
-          title: m.title,
-          description: m.description,
+          title: m.title.trim(),
+          description: m.description.trim(),
           deadline: m.deadline,
           targetValue: m.targetValue,
-          targetUnit: m.targetUnit,
+          targetUnit: m.targetUnit?.trim() || undefined,
           orderIndex: i + 1,
         })),
       },
@@ -70,6 +89,7 @@ export async function joinChallenge(inviteCode: string) {
 
   const user = await prisma.user.findUnique({ where: { clerkId } });
   if (!user) throw new Error("User not found");
+  if (!user.ageVerified || !user.tosAccepted) throw new Error("Finish setting up your account first.");
 
   const challenge = await prisma.challenge.findUnique({
     where: { inviteCode },
