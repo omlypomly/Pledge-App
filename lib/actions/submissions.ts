@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { verifyMilestoneProof } from "@/lib/ai/verification";
+import { inspectProofImages, summarizeProofChecks } from "@/lib/ai/proof-checks";
 import { addHours } from "date-fns";
 
 export async function submitMilestoneProof(data: {
@@ -59,13 +60,47 @@ export async function submitMilestoneProof(data: {
 
   // Run AI verification
   try {
-    const aiResult = await verifyMilestoneProof(
+    // File checks the AI can't do reliably: reused photos and photo dates.
+    const facts = await inspectProofImages(data.proofUrls);
+    const hashes = facts.map((f) => f.sha256).filter((h): h is string => Boolean(h));
+    const earlier = hashes.length
+      ? await prisma.submission.findMany({
+          where: {
+            challengeId: data.challengeId,
+            id: { not: submission.id },
+            OR: hashes.map((h) => ({ pHashFingerprint: { contains: h } })),
+          },
+          select: { pHashFingerprint: true },
+        })
+      : [];
+    const seen = new Set(earlier.flatMap((e) => (e.pHashFingerprint ?? "").split(",")));
+    const duplicateUrls = facts.filter((f) => f.sha256 && seen.has(f.sha256)).map((f) => f.url);
+
+    const previousMilestone = await prisma.milestone.findFirst({
+      where: { challengeId: data.challengeId, orderIndex: { lt: milestone.orderIndex } },
+      orderBy: { orderIndex: "desc" },
+    });
+    const windowStart = previousMilestone?.deadline ?? milestone.challenge.startsAt ?? null;
+    const checks = summarizeProofChecks(facts, duplicateUrls, { from: windowStart, to: new Date() });
+
+    await prisma.submission.update({
+      where: { id: submission.id },
+      data: { pHashFingerprint: hashes.join(",") || null },
+    });
+
+    const rawAi = await verifyMilestoneProof(
       data.proofUrls,
       milestone.description,
       milestone.challenge.goalType,
       milestone.targetValue ?? undefined,
       milestone.targetUnit ?? undefined
     );
+    const aiResult = {
+      ...rawAi,
+      confidence: Math.min(rawAi.confidence, checks.confidenceCap),
+      flags: [...rawAi.flags, ...checks.flags],
+      analysis: [rawAi.analysis, ...checks.notes].join(" "),
+    };
 
     let newStatus: string;
     let votingDeadline: Date | undefined;

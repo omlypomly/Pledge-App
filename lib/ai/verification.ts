@@ -46,20 +46,27 @@ Return a JSON object with:
       image_url: { url, detail: "high" as const },
     }));
 
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            ...imageContent,
-          ],
-        },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 500,
-    });
+    const request = () =>
+      getOpenAI().chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text", text: prompt }, ...imageContent],
+          },
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 500,
+      });
+
+    // One retry covers brief outages and rate limits before falling back to a group vote.
+    let response;
+    try {
+      response = await request();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      response = await request();
+    }
 
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error("No response from AI");
@@ -77,7 +84,7 @@ Return a JSON object with:
     return {
       confidence: 0,
       approved: false,
-      analysis: "AI verification temporarily unavailable",
+      analysis: "The AI check couldn't run, so this check-in needs a group vote.",
       flags: ["ai_unavailable"],
       riskScore: 50,
     };
