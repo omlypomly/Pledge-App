@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getChallengeById, startChallenge } from "@/lib/actions/challenges";
+import { StakeBanner } from "@/components/challenges/StakeBanner";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -83,10 +84,13 @@ export const dynamic = "force-dynamic";
 
 export default async function ChallengePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ stake?: string }>;
 }) {
   const { id } = await params;
+  const { stake: stakeParam } = await searchParams;
   const { userId: clerkId } = await auth();
   if (!clerkId) redirect("/sign-in");
 
@@ -209,6 +213,19 @@ export default async function ChallengePage({
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {myParticipant && (
+          <div className="mb-6">
+            <StakeBanner
+              challengeId={id}
+              challengeStatus={challenge.status}
+              stakeAmount={myParticipant.stakeAmount}
+              hasPaid={Boolean(myParticipant.depositedAt)}
+              isCreator={Boolean(isCreator)}
+              paidCount={challenge.participants.filter((p) => p.depositedAt).length}
+              stakeParam={stakeParam}
+            />
+          </div>
+        )}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
           {/* Main content with tabs */}
           <div className="xl:col-span-2">

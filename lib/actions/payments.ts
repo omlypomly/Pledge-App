@@ -4,103 +4,60 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe/client";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
-export async function createDepositIntent(challengeId: string) {
+/**
+ * Sends the current user to Stripe Checkout to pay their stake for a challenge.
+ * The Stripe webhook marks the stake as paid once the payment succeeds.
+ */
+export async function startStakeCheckout(challengeId: string) {
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
   const user = await prisma.user.findUnique({ where: { clerkId } });
   if (!user) throw new Error("User not found");
 
-  const challenge = await prisma.challenge.findUnique({
-    where: { id: challengeId },
-  });
+  const challenge = await prisma.challenge.findUnique({ where: { id: challengeId } });
   if (!challenge) throw new Error("Challenge not found");
+  if (challenge.status !== "DRAFT" && challenge.status !== "PENDING") {
+    throw new Error("This challenge isn't taking stakes anymore");
+  }
 
   const participant = await prisma.participant.findUnique({
     where: { userId_challengeId: { userId: user.id, challengeId } },
   });
-  if (!participant) throw new Error("Not a participant");
-  if (participant.depositedAt) throw new Error("Already deposited");
+  if (!participant) throw new Error("Join the challenge before paying your stake");
+  if (participant.depositedAt) redirect(`/challenges/${challengeId}`);
 
-  const paymentIntent = await stripe.paymentIntents.create({
-    amount: Math.round(challenge.stakeAmount * 100),
-    currency: "usd",
-    metadata: {
-      challengeId,
-      userId: user.id,
-      participantId: participant.id,
-      type: "stake_deposit",
-    },
-  });
-
-  await prisma.participant.update({
-    where: { id: participant.id },
-    data: { stripePaymentIntentId: paymentIntent.id },
-  });
-
-  await prisma.transaction.create({
-    data: {
-      userId: user.id,
-      challengeId,
-      type: "DEPOSIT",
-      status: "PENDING",
-      amount: challenge.stakeAmount,
-      stripePaymentIntentId: paymentIntent.id,
-      description: `Stake deposit for "${challenge.name}"`,
-    },
-  });
-
-  return {
-    clientSecret: paymentIntent.client_secret!,
-    paymentIntentId: paymentIntent.id,
-    amount: challenge.stakeAmount,
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const metadata = {
+    challengeId,
+    userId: user.id,
+    participantId: participant.id,
+    type: "stake_deposit",
   };
-}
 
-export async function confirmDeposit(paymentIntentId: string) {
-  const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
-
-  if (pi.status !== "succeeded") {
-    throw new Error("Payment not completed");
-  }
-
-  const { challengeId, userId, participantId } = pi.metadata;
-
-  await prisma.$transaction([
-    prisma.participant.update({
-      where: { id: participantId },
-      data: { depositedAt: new Date() },
-    }),
-    prisma.transaction.updateMany({
-      where: { stripePaymentIntentId: paymentIntentId },
-      data: { status: "COMPLETED" },
-    }),
-    prisma.challenge.update({
-      where: { id: challengeId },
-      data: { prizePool: { increment: pi.amount / 100 } },
-    }),
-  ]);
-
-  const challenge = await prisma.challenge.findUnique({
-    where: { id: challengeId },
-    include: {
-      participants: { where: { depositedAt: { not: null } } },
-    },
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    customer_email: user.email ?? undefined,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: Math.round(participant.stakeAmount * 100),
+          product_data: { name: `Stake for "${challenge.name}"` },
+        },
+      },
+    ],
+    payment_intent_data: { metadata },
+    metadata,
+    success_url: `${appUrl}/challenges/${challengeId}?stake=paid`,
+    cancel_url: `${appUrl}/challenges/${challengeId}?stake=cancelled`,
   });
 
-  if (!challenge) throw new Error("Challenge not found");
-
-  const deposited = challenge.participants.length;
-  if (deposited >= 2 && challenge.status === "DRAFT") {
-    await prisma.challenge.update({
-      where: { id: challengeId },
-      data: { status: "PENDING" },
-    });
-  }
-
-  revalidatePath(`/challenges/${challengeId}`);
-  return { success: true };
+  if (!session.url) throw new Error("Couldn't start checkout");
+  redirect(session.url);
 }
 
 export async function processPayouts(challengeId: string) {
