@@ -63,7 +63,7 @@ Pledge is a web app for accountability challenges with money at stake. A group o
 1. Create the database tables:
 
    ```bash
-   npx prisma migrate dev
+   npx prisma db push
    ```
 
 1. Start the development server:
@@ -117,4 +117,4 @@ Per winner = net pool ÷ number of winners
 
 1. Import the repository into Vercel.
 1. Add the environment variables from `.env.example`.
-1. Run `npx prisma migrate deploy` against the production database before the first deployment.
+1. Run `npx prisma db push` against the production database before the first deployment, and again after any schema change.
