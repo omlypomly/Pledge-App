@@ -1,29 +1,174 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens, modelled on Fluent 2: neutral surfaces, one brand ramp,
+ * 4px corners, a 14px body size and soft two-layer shadows.
+ * Light values sit on :root and dark values on .dark.
+ */
 :root {
-  --background: 120 13% 21%;
-  --foreground: 200 100% 97%;
+  --canvas: #f5f5f5;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f0f0f0;
+  --surface-hover: #f5f5f5;
+  --surface-pressed: #e0e0e0;
+
+  --fg-1: #242424;
+  --fg-2: #424242;
+  --fg-3: #616161;
+  --fg-disabled: #bdbdbd;
+
+  --stroke-1: #d1d1d1;
+  --stroke-2: #e0e0e0;
+  --stroke-accessible: #616161;
+
+  --brand: #2f7d32;
+  --brand-hover: #286b2b;
+  --brand-pressed: #1f5422;
+  --brand-subtle: #e8f3e6;
+  --brand-fg: #2f7d32;
+  --on-brand: #ffffff;
+
+  --danger: #c50f1f;
+  --danger-subtle: #fdf3f4;
+  --success: #107c10;
+  --success-subtle: #f1faf1;
+  --warning: #bc4b09;
+  --warning-subtle: #fff9f5;
+  --info: #0f6cbd;
+  --info-subtle: #ebf3fc;
+
+  --shadow-a: rgb(0 0 0 / 0.12);
+  --shadow-b: rgb(0 0 0 / 0.14);
+}
+
+.dark {
+  --canvas: #1f1f1f;
+  --surface: #292929;
+  --surface-2: #2e2e2e;
+  --surface-3: #333333;
+  --surface-hover: #3d3d3d;
+  --surface-pressed: #1f1f1f;
+
+  --fg-1: #ffffff;
+  --fg-2: #d6d6d6;
+  --fg-3: #adadad;
+  --fg-disabled: #5c5c5c;
+
+  --stroke-1: #666666;
+  --stroke-2: #525252;
+  --stroke-accessible: #adadad;
+
+  --brand: #91c687;
+  --brand-hover: #a5d39c;
+  --brand-pressed: #7db373;
+  --brand-subtle: #2a3a28;
+  --brand-fg: #a5d39c;
+  --on-brand: #10200d;
+
+  --danger: #dc626d;
+  --danger-subtle: #3f1011;
+  --success: #54b054;
+  --success-subtle: #052505;
+  --warning: #faa06b;
+  --warning-subtle: #4a1e04;
+  --info: #479ef5;
+  --info-subtle: #082338;
+
+  --shadow-a: rgb(0 0 0 / 0.24);
+  --shadow-b: rgb(0 0 0 / 0.28);
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-stroke-1: var(--stroke-1);
+  --color-stroke-2: var(--stroke-2);
+  --color-stroke-accessible: var(--stroke-accessible);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-fg: var(--brand-fg);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Kept so the default ring and background utilities follow the theme. */
+  --color-background: var(--canvas);
+  --color-foreground: var(--fg-1);
+  --color-ring: var(--stroke-accessible);
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+
+  /* Fluent 2 type ramp */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 22px;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 28px;
+  --text-title-3: 24px;
+  --text-title-3--line-height: 32px;
+  --text-title-2: 28px;
+  --text-title-2--line-height: 36px;
+  --text-title-1: 32px;
+  --text-title-1--line-height: 40px;
+  --text-large-title: 40px;
+  --text-large-title--line-height: 52px;
+  --text-display: 68px;
+  --text-display--line-height: 92px;
+
+  /* Fluent corner radii */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Fluent elevation */
+  --shadow-2: 0 0 2px var(--shadow-a), 0 1px 2px var(--shadow-b);
+  --shadow-4: 0 0 2px var(--shadow-a), 0 2px 4px var(--shadow-b);
+  --shadow-8: 0 0 2px var(--shadow-a), 0 4px 8px var(--shadow-b);
+  --shadow-16: 0 0 2px var(--shadow-a), 0 8px 16px var(--shadow-b);
+  --shadow-28: 0 0 8px var(--shadow-a), 0 14px 28px var(--shadow-b);
+  --shadow-64: 0 0 8px var(--shadow-a), 0 32px 64px var(--shadow-b);
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  background: #303D31;
-  color: #D9F6FF;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--canvas);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(145,198,135,0.04); }
-::-webkit-scrollbar-thumb { background: rgba(145,198,135,0.35); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(145,198,135,0.6); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--stroke-1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--stroke-accessible); }
+:focus-visible { outline: 2px solid var(--stroke-accessible); outline-offset: 2px; }
 @keyframes float { 0%,100%{transform:translateY(0px)}50%{transform:translateY(-10px)} }
 @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(145,198,135,0.25)}50%{box-shadow:0 0 40px rgba(145,198,135,0.5)} }
 .animate-float { animation: float 3s ease-in-out infinite; }

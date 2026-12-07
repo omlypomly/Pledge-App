@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Pledge. — Accountability Challenges with Real Stakes",
@@ -35,16 +24,17 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#91C687",
-          colorBackground: "#263228",
-          colorInputBackground: "#2d3f2e",
-          borderRadius: "0.75rem",
+          colorPrimary: "#91c687",
+          colorBackground: "#292929",
+          colorInputBackground: "#1f1f1f",
+          borderRadius: "4px",
+          fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
         },
       }}
     >
       <html lang="en" className="dark">
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#303D31] text-white`}
+          className="antialiased bg-canvas text-fg-1"
         >
           {children}
           <Toaster
@@ -52,9 +42,11 @@ export default function RootLayout({
             position="top-right"
             toastOptions={{
               style: {
-                background: "#2d3f2e",
-                border: "1px solid rgba(145,198,135,0.3)",
-                color: "white",
+                background: "var(--surface)",
+                border: "1px solid var(--stroke-2)",
+                borderRadius: "4px",
+                boxShadow: "var(--shadow-16)",
+                color: "var(--fg-1)",
               },
             }}
           />
