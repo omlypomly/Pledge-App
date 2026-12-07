@@ -4,32 +4,33 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#91C687] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-body font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-accessible disabled:pointer-events-none disabled:bg-surface-3 disabled:text-fg-disabled disabled:border-transparent [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
+        // Primary action. Use once per view.
         default:
-          "bg-[#91C687] text-white shadow-lg shadow-[#91C687]/25 hover:bg-[#91C687] active:scale-95",
+          "bg-brand text-on-brand shadow-[0_2px_0_0_var(--brand-pressed)] hover:bg-brand-hover active:bg-brand-pressed active:shadow-none",
         destructive:
-          "bg-red-600 text-white shadow-lg shadow-red-500/25 hover:bg-red-500 active:scale-95",
+          "bg-danger text-white hover:opacity-90 active:opacity-80",
+        // Fluent "secondary" button: bordered neutral surface.
         outline:
-          "border border-white/10 bg-white/5 text-white hover:bg-white/10 hover:border-white/20 active:scale-95",
+          "border border-stroke-1 bg-surface text-fg-1 hover:bg-surface-hover hover:border-stroke-accessible active:bg-surface-pressed",
         secondary:
-          "bg-white/10 text-white hover:bg-white/15 active:scale-95",
+          "border border-stroke-1 bg-surface text-fg-1 hover:bg-surface-hover hover:border-stroke-accessible active:bg-surface-pressed",
+        // Fluent "subtle" button.
         ghost:
-          "text-white/70 hover:text-white hover:bg-white/10 active:scale-95",
-        link: "text-[#91C687] underline-offset-4 hover:underline hover:text-[#91C687]",
-        gradient:
-          "bg-gradient-to-r from-[#91C687] to-[#785964] text-white shadow-lg shadow-[#91C687]/30 hover:from-[#91C687] hover:to-[#785964] active:scale-95",
+          "text-fg-2 hover:text-fg-1 hover:bg-surface-hover active:bg-surface-pressed",
+        link: "h-auto px-0 font-normal text-brand-fg underline-offset-4 hover:underline",
         success:
-          "bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-500 active:scale-95",
+          "bg-success text-white hover:opacity-90 active:opacity-80",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-lg px-8 text-base",
-        xl: "h-14 rounded-xl px-10 text-lg",
-        icon: "h-10 w-10",
+        default: "h-9 min-w-24 px-4",
+        sm: "h-6 min-w-16 px-2 text-caption",
+        lg: "h-11 min-w-28 px-6 text-body-lg",
+        xl: "h-12 min-w-32 px-7 text-body-lg",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: {

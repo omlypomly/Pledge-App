@@ -111,10 +111,10 @@ export default function JoinChallengePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#303D31] flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-2 border-[#91C687] border-t-transparent animate-spin" />
-          <p className="text-white/60 text-sm">Loading challenge...</p>
+          <div className="w-12 h-12 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+          <p className="text-fg-2 text-sm">Loading challenge...</p>
         </div>
       </div>
     );
@@ -122,15 +122,15 @@ export default function JoinChallengePage() {
 
   if (error || !challenge) {
     return (
-      <div className="min-h-screen bg-[#303D31] flex items-center justify-center p-4">
-        <Card className="max-w-md w-full border-red-500/20 bg-red-500/5">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-stroke-2 bg-danger-subtle">
           <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-            <AlertTriangle className="w-12 h-12 text-red-400" />
+            <AlertTriangle className="w-12 h-12 text-danger" />
             <div>
-              <h2 className="text-lg font-bold text-white mb-1">
+              <h2 className="text-lg font-bold text-fg-1 mb-1">
                 Challenge Not Found
               </h2>
-              <p className="text-white/50 text-sm">
+              <p className="text-fg-3 text-sm">
                 {error ?? "This invite link is invalid or has expired."}
               </p>
             </div>
@@ -144,30 +144,30 @@ export default function JoinChallengePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#303D31] text-white py-12 px-4">
+    <div className="min-h-screen bg-canvas text-fg-1 py-12 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#91C687]/10 border border-[#91C687]/20 text-[#91C687] text-sm font-medium mb-2">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-subtle border border-stroke-2 text-brand-fg text-sm font-medium mb-2">
             <Trophy className="w-4 h-4" />
             You&apos;ve been invited!
           </div>
-          <h1 className="text-3xl font-bold text-white">{challenge.name}</h1>
-          <p className="text-white/50 text-sm">
+          <h1 className="text-3xl font-bold text-fg-1">{challenge.name}</h1>
+          <p className="text-fg-3 text-sm">
             Join the challenge and put your stake on the line
           </p>
         </div>
 
         {/* Already joined / Full messages */}
         {challenge.alreadyJoined && (
-          <Card className="border-emerald-500/30 bg-emerald-500/5">
+          <Card className="border-success bg-success-subtle">
             <CardContent className="flex items-center gap-3 p-4">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
               <div>
-                <p className="text-emerald-300 font-semibold text-sm">
+                <p className="text-success font-semibold text-sm">
                   You&apos;re already in this challenge
                 </p>
-                <p className="text-emerald-400/60 text-xs">
+                <p className="text-success text-xs">
                   Head to the challenge page to track your progress.
                 </p>
               </div>
@@ -182,10 +182,10 @@ export default function JoinChallengePage() {
         )}
 
         {challenge.isFull && !challenge.alreadyJoined && (
-          <Card className="border-red-500/30 bg-red-500/5">
+          <Card className="border-danger bg-danger-subtle">
             <CardContent className="flex items-center gap-3 p-4">
-              <Users className="w-5 h-5 text-red-400 shrink-0" />
-              <p className="text-red-300 font-semibold text-sm">
+              <Users className="w-5 h-5 text-danger shrink-0" />
+              <p className="text-danger font-semibold text-sm">
                 This challenge is full ({challenge.maxParticipants}/{challenge.maxParticipants} participants)
               </p>
             </CardContent>
@@ -193,10 +193,10 @@ export default function JoinChallengePage() {
         )}
 
         {/* Challenge Preview Card */}
-        <Card className="border-white/10 bg-white/[0.03]">
+        <Card className="border-stroke-2 bg-surface">
           <CardContent className="p-6 space-y-5">
             {/* Creator */}
-            <div className="flex items-center gap-3 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-3 pb-4 border-b border-stroke-2">
               <Avatar className="w-10 h-10">
                 <AvatarImage src={challenge.creator.avatarUrl ?? undefined} />
                 <AvatarFallback>
@@ -204,8 +204,8 @@ export default function JoinChallengePage() {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-xs text-white/40">Created by</p>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-xs text-fg-3">Created by</p>
+                <p className="text-sm font-semibold text-fg-1">
                   {challenge.creator.displayName ??
                     challenge.creator.username ??
                     "Unknown"}
@@ -225,57 +225,57 @@ export default function JoinChallengePage() {
             </div>
 
             {/* Description */}
-            <p className="text-sm text-white/60 leading-relaxed">
+            <p className="text-sm text-fg-2 leading-relaxed">
               {challenge.description}
             </p>
 
             {/* Stats grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <DollarSign className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
-                <p className="text-lg font-bold text-white">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <DollarSign className="w-4 h-4 text-success mx-auto mb-1" />
+                <p className="text-lg font-semibold text-fg-1">
                   {formatCurrency(challenge.stakeAmount)}
                 </p>
-                <p className="text-[10px] text-white/40">Your Stake</p>
+                <p className="text-[10px] text-fg-3">Your Stake</p>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <Trophy className="w-4 h-4 text-[#91C687] mx-auto mb-1" />
-                <p className="text-lg font-bold text-white">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <Trophy className="w-4 h-4 text-brand-fg mx-auto mb-1" />
+                <p className="text-lg font-semibold text-fg-1">
                   {formatCurrency(
                     challenge.prizePool > 0
                       ? challenge.prizePool
                       : challenge.participantCount * challenge.stakeAmount
                   )}
                 </p>
-                <p className="text-[10px] text-white/40">Est. Prize Pool</p>
+                <p className="text-[10px] text-fg-3">Est. Prize Pool</p>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <Users className="w-4 h-4 text-blue-400 mx-auto mb-1" />
-                <p className="text-lg font-bold text-white">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <Users className="w-4 h-4 text-info mx-auto mb-1" />
+                <p className="text-lg font-semibold text-fg-1">
                   {challenge.participantCount}/{challenge.maxParticipants}
                 </p>
-                <p className="text-[10px] text-white/40">Participants</p>
+                <p className="text-[10px] text-fg-3">Participants</p>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <Clock className="w-4 h-4 text-yellow-400 mx-auto mb-1" />
-                <p className="text-lg font-bold text-white">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <Clock className="w-4 h-4 text-warning mx-auto mb-1" />
+                <p className="text-lg font-semibold text-fg-1">
                   {challenge.durationMonths}mo
                 </p>
-                <p className="text-[10px] text-white/40">Duration</p>
+                <p className="text-[10px] text-fg-3">Duration</p>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <Calendar className="w-4 h-4 text-orange-400 mx-auto mb-1" />
-                <p className="text-lg font-bold text-white">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <Calendar className="w-4 h-4 text-warning mx-auto mb-1" />
+                <p className="text-lg font-semibold text-fg-1">
                   {challenge.milestones.length}
                 </p>
-                <p className="text-[10px] text-white/40">Milestones</p>
+                <p className="text-[10px] text-fg-3">Milestones</p>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                <Shield className="w-4 h-4 text-[#91C687] mx-auto mb-1" />
-                <p className="text-xs font-bold text-white leading-tight">
+              <div className="p-3 rounded-lg bg-surface border border-stroke-2 text-center">
+                <Shield className="w-4 h-4 text-brand-fg mx-auto mb-1" />
+                <p className="text-xs font-semibold text-fg-1 leading-tight">
                   {challenge.verificationMethod.replace(/_/g, " ")}
                 </p>
-                <p className="text-[10px] text-white/40">Verification</p>
+                <p className="text-[10px] text-fg-3">Verification</p>
               </div>
             </div>
           </CardContent>
@@ -283,7 +283,7 @@ export default function JoinChallengePage() {
 
         {/* Milestones Preview */}
         {challenge.milestones.length > 0 && (
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold">
                 Milestone Preview
@@ -293,21 +293,21 @@ export default function JoinChallengePage() {
               {challenge.milestones.slice(0, 4).map((milestone, idx) => (
                 <div
                   key={milestone.id}
-                  className="flex items-start gap-3 p-3 rounded-lg bg-white/5"
+                  className="flex items-start gap-3 p-3 rounded-lg bg-surface"
                 >
-                  <div className="w-7 h-7 rounded-full bg-[#785964]/20 border border-[#91C687]/30 flex items-center justify-center text-xs font-bold text-[#91C687] shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-full bg-surface-3 border border-brand flex items-center justify-center text-xs font-semibold text-brand-fg shrink-0 mt-0.5">
                     {idx + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-fg-1">
                       {milestone.title}
                     </p>
-                    <p className="text-xs text-white/50 mt-0.5 line-clamp-2">
+                    <p className="text-xs text-fg-3 mt-0.5 line-clamp-2">
                       {milestone.description}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-[10px] text-white/40">
+                    <p className="text-[10px] text-fg-3">
                       {new Date(milestone.deadline).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
@@ -317,7 +317,7 @@ export default function JoinChallengePage() {
                 </div>
               ))}
               {challenge.milestones.length > 4 && (
-                <p className="text-xs text-white/40 text-center py-1">
+                <p className="text-xs text-fg-3 text-center py-1">
                   +{challenge.milestones.length - 4} more milestones
                 </p>
               )}
@@ -327,15 +327,15 @@ export default function JoinChallengePage() {
 
         {/* Stake warning */}
         {!challenge.alreadyJoined && !challenge.isFull && (
-          <Card className="border-yellow-500/30 bg-yellow-500/5">
+          <Card className="border-warning bg-warning-subtle">
             <CardContent className="flex items-start gap-3 p-4">
-              <AlertTriangle className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-yellow-300 font-semibold text-sm">
+                <p className="text-warning font-semibold text-sm">
                   This challenge requires a{" "}
                   <strong>{formatCurrency(challenge.stakeAmount)}</strong> stake
                 </p>
-                <p className="text-yellow-400/70 text-xs leading-relaxed">
+                <p className="text-warning text-xs leading-relaxed">
                   Your stake is held in escrow for the duration of the
                   challenge. Complete all milestones to win your share of the
                   prize pool. Miss a milestone and you&apos;re eliminated — your
@@ -348,10 +348,10 @@ export default function JoinChallengePage() {
 
         {/* Join error */}
         {joinError && (
-          <Card className="border-red-500/30 bg-red-500/5">
+          <Card className="border-danger bg-danger-subtle">
             <CardContent className="flex items-center gap-3 p-4">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-              <p className="text-red-300 text-sm">{joinError}</p>
+              <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
+              <p className="text-danger text-sm">{joinError}</p>
             </CardContent>
           </Card>
         )}
@@ -360,7 +360,7 @@ export default function JoinChallengePage() {
         <div className="space-y-3">
           {!challenge.alreadyJoined && !challenge.isFull && !joined && (
             <Button
-              variant="gradient"
+             
               size="xl"
               className="w-full"
               onClick={handleJoin}
@@ -368,7 +368,7 @@ export default function JoinChallengePage() {
             >
               {isPending ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-stroke-1 border-t-white rounded-full animate-spin" />
                   Joining...
                 </>
               ) : (
@@ -381,7 +381,7 @@ export default function JoinChallengePage() {
           )}
 
           {challenge.alreadyJoined && (
-            <Button variant="gradient" size="xl" className="w-full" asChild>
+            <Button size="xl" className="w-full" asChild>
               <Link href={`/challenges/${challenge.id}`}>
                 <ArrowRight className="w-5 h-5" />
                 Go to Challenge
@@ -389,7 +389,7 @@ export default function JoinChallengePage() {
             </Button>
           )}
 
-          <Button variant="ghost" className="w-full text-white/40" asChild>
+          <Button variant="ghost" className="w-full text-fg-3" asChild>
             <Link href="/dashboard">Maybe later</Link>
           </Button>
         </div>

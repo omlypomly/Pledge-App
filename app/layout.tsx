@@ -1,18 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { themeScript } from "@/components/theme/theme-script";
 
 export const metadata: Metadata = {
   title: "Pledge. — Accountability Challenges with Real Stakes",
@@ -35,26 +25,38 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#91C687",
-          colorBackground: "#263228",
-          colorInputBackground: "#2d3f2e",
-          borderRadius: "0.75rem",
+          colorPrimary: "var(--brand)",
+          colorPrimaryForeground: "var(--on-brand)",
+          colorBackground: "var(--surface)",
+          colorInput: "var(--surface)",
+          colorInputForeground: "var(--fg-1)",
+          colorForeground: "var(--fg-1)",
+          colorMutedForeground: "var(--fg-3)",
+          colorNeutral: "var(--fg-1)",
+          colorBorder: "var(--stroke-1)",
+          borderRadius: "8px",
+          fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
         },
       }}
     >
-      <html lang="en" className="dark">
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        </head>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#303D31] text-white`}
+          className="antialiased bg-canvas text-fg-1"
         >
           {children}
           <Toaster
-            theme="dark"
+            theme="system"
             position="top-right"
             toastOptions={{
               style: {
-                background: "#2d3f2e",
-                border: "1px solid rgba(145,198,135,0.3)",
-                color: "white",
+                background: "var(--surface)",
+                border: "1px solid var(--stroke-2)",
+                borderRadius: "8px",
+                boxShadow: "var(--shadow-16)",
+                color: "var(--fg-1)",
               },
             }}
           />

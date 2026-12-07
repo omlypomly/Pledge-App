@@ -90,10 +90,10 @@ function getFileType(file: File): "image" | "video" | "document" {
 function AIConfidenceBadge({ confidence }: { confidence: number }) {
   const color =
     confidence >= 80
-      ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+      ? "text-success border-success bg-success-subtle"
       : confidence >= 50
-      ? "text-yellow-400 border-yellow-500/30 bg-yellow-500/10"
-      : "text-red-400 border-red-500/30 bg-red-500/10";
+      ? "text-warning border-warning bg-warning-subtle"
+      : "text-danger border-danger bg-danger-subtle";
 
   return (
     <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-semibold ${color}`}>
@@ -245,27 +245,27 @@ export default function SubmitProofPage() {
     const needsVoting = result.requiresVoting;
 
     return (
-      <div className="min-h-screen bg-[#303D31] text-white flex items-center justify-center p-4">
+      <div className="min-h-screen bg-canvas text-fg-1 flex items-center justify-center p-4">
         <div className="max-w-md w-full space-y-6 text-center">
           <div
             className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto ${
               isApproved
-                ? "bg-emerald-500/20 border-2 border-emerald-500"
-                : "bg-[#91C687]/20 border-2 border-[#91C687]"
+                ? "bg-success-subtle border-2 border-success"
+                : "bg-brand-subtle border-2 border-brand"
             }`}
           >
             {isApproved ? (
-              <CheckCircle2 className="w-10 h-10 text-emerald-400" />
+              <CheckCircle2 className="w-10 h-10 text-success" />
             ) : (
-              <Eye className="w-10 h-10 text-[#91C687]" />
+              <Eye className="w-10 h-10 text-brand-fg" />
             )}
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-white mb-2">
+            <h2 className="text-2xl font-bold text-fg-1 mb-2">
               {isApproved ? "Proof Approved!" : "Submission Received"}
             </h2>
-            <p className="text-white/60 text-sm">
+            <p className="text-fg-2 text-sm">
               {isApproved
                 ? "Your milestone proof passed AI verification. Keep it up!"
                 : needsVoting
@@ -280,16 +280,16 @@ export default function SubmitProofPage() {
             </div>
           )}
 
-          <Card className="border-white/10 bg-white/[0.03] text-left">
+          <Card className="border-stroke-2 bg-surface text-left">
             <CardContent className="p-4 space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-white/50">Submission ID</span>
-                <span className="text-white font-mono text-xs">
+                <span className="text-fg-3">Submission ID</span>
+                <span className="text-fg-1 font-mono text-xs">
                   {result.submissionId.slice(0, 12)}...
                 </span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-white/50">Status</span>
+                <span className="text-fg-3">Status</span>
                 <Badge
                   variant={
                     isApproved
@@ -305,14 +305,14 @@ export default function SubmitProofPage() {
               </div>
               {result.aiConfidence !== undefined && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-white/50">AI Confidence</span>
+                  <span className="text-fg-3">AI Confidence</span>
                   <span
-                    className={`font-bold ${
+                    className={`font-semibold ${
                       result.aiConfidence >= 80
-                        ? "text-emerald-400"
+                        ? "text-success"
                         : result.aiConfidence >= 50
-                        ? "text-yellow-400"
-                        : "text-red-400"
+                        ? "text-warning"
+                        : "text-danger"
                     }`}
                   >
                     {Math.round(result.aiConfidence)}%
@@ -329,7 +329,7 @@ export default function SubmitProofPage() {
                 Challenge
               </Link>
             </Button>
-            <Button variant="gradient" className="flex-1" asChild>
+            <Button className="flex-1" asChild>
               <Link href="/dashboard">Dashboard</Link>
             </Button>
           </div>
@@ -339,10 +339,10 @@ export default function SubmitProofPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#303D31] text-white py-8 px-4">
+    <div className="min-h-screen bg-canvas text-fg-1 py-8 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Back nav */}
-        <Button variant="ghost" size="sm" className="text-white/40 -ml-1" asChild>
+        <Button variant="ghost" size="sm" className="text-fg-3 -ml-1" asChild>
           <Link href={`/challenges/${challengeId}`}>
             <ArrowLeft className="w-4 h-4" />
             Back to Challenge
@@ -351,29 +351,29 @@ export default function SubmitProofPage() {
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-bold text-white">Submit Proof</h1>
-          <p className="text-white/50 text-sm mt-1">
+          <h1 className="text-2xl font-bold text-fg-1">Submit Proof</h1>
+          <p className="text-fg-3 text-sm mt-1">
             Upload evidence for your milestone completion
           </p>
         </div>
 
         {/* Milestone details */}
         {loadingMilestone ? (
-          <Card className="border-white/10 bg-white/[0.03]">
+          <Card className="border-stroke-2 bg-surface">
             <CardContent className="flex items-center gap-3 p-6">
-              <Loader2 className="w-5 h-5 text-[#91C687] animate-spin" />
-              <span className="text-white/50 text-sm">Loading milestone...</span>
+              <Loader2 className="w-5 h-5 text-brand-fg animate-spin" />
+              <span className="text-fg-3 text-sm">Loading milestone...</span>
             </CardContent>
           </Card>
         ) : milestoneError ? (
-          <Card className="border-red-500/20 bg-red-500/5">
+          <Card className="border-stroke-2 bg-danger-subtle">
             <CardContent className="flex items-center gap-3 p-4">
-              <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
-              <p className="text-red-300 text-sm">{milestoneError}</p>
+              <AlertTriangle className="w-5 h-5 text-danger shrink-0" />
+              <p className="text-danger text-sm">{milestoneError}</p>
             </CardContent>
           </Card>
         ) : milestone ? (
-          <Card className="border-[#91C687]/30 bg-[#91C687]/5">
+          <Card className="border-brand bg-brand-subtle">
             <CardContent className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
@@ -390,24 +390,24 @@ export default function SubmitProofPage() {
                       {milestone.status}
                     </Badge>
                   </div>
-                  <h2 className="text-lg font-bold text-white mb-1">
+                  <h2 className="text-lg font-bold text-fg-1 mb-1">
                     {milestone.title}
                   </h2>
-                  <p className="text-sm text-white/60 leading-relaxed">
+                  <p className="text-sm text-fg-2 leading-relaxed">
                     {milestone.description}
                   </p>
                   {milestone.targetValue && (
-                    <p className="text-sm text-[#91C687] mt-2 font-medium">
+                    <p className="text-sm text-brand-fg mt-2 font-medium">
                       Target: {milestone.targetValue} {milestone.targetUnit}
                     </p>
                   )}
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs text-white/40 mb-1">Deadline</p>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-xs text-fg-3 mb-1">Deadline</p>
+                  <p className="text-sm font-semibold text-fg-1">
                     {format(new Date(milestone.deadline), "MMM d, yyyy")}
                   </p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-fg-3">
                     {format(new Date(milestone.deadline), "h:mm a")}
                   </p>
                 </div>
@@ -417,18 +417,18 @@ export default function SubmitProofPage() {
         ) : null}
 
         {/* AI Verification Info */}
-        <Card className="border-[#91C687]/20 bg-gradient-to-r from-[#303D31]/10 to-[#785964]/10">
+        <Card className="bg-surface-2 border-stroke-2">
           <CardContent className="p-4 flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#785964]/20 flex items-center justify-center shrink-0">
-              <Zap className="w-4 h-4 text-[#91C687]" />
+            <div className="w-9 h-9 rounded-lg bg-surface-3 flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4 text-brand-fg" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-white mb-0.5">
+              <p className="text-sm font-semibold text-fg-1 mb-0.5">
                 AI-Powered Verification
               </p>
-              <p className="text-xs text-white/50 leading-relaxed">
+              <p className="text-xs text-fg-3 leading-relaxed">
                 Our AI will analyze your proof. A confidence score of{" "}
-                <strong className="text-[#91C687]">80% or higher</strong> gets
+                <strong className="text-brand-fg">80% or higher</strong> gets
                 instant approval. Lower scores go to community voting (24h
                 window).
               </p>
@@ -440,27 +440,27 @@ export default function SubmitProofPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Proof Type */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-white/80">
+            <Label className="text-sm font-medium text-fg-1">
               Proof Type
             </Label>
             <Select
               value={proofType}
               onValueChange={(v) => setProofType(v as ProofType)}
             >
-              <SelectTrigger className="bg-white/5 border-white/10 text-white h-11">
+              <SelectTrigger className="bg-surface border-stroke-2 text-fg-1 h-11">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#263228] border-white/10">
+              <SelectContent className="bg-surface border-stroke-2">
                 {PROOF_TYPE_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
                   return (
                     <SelectItem
                       key={opt.value}
                       value={opt.value}
-                      className="text-white focus:bg-[#785964]/20 focus:text-white"
+                      className="text-fg-1 focus:bg-surface-3 focus:text-fg-1"
                     >
                       <span className="flex items-center gap-2">
-                        <Icon className="w-4 h-4 text-[#91C687]" />
+                        <Icon className="w-4 h-4 text-brand-fg" />
                         {opt.label}
                       </span>
                     </SelectItem>
@@ -472,9 +472,9 @@ export default function SubmitProofPage() {
 
           {/* File Upload */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-white/80">
+            <Label className="text-sm font-medium text-fg-1">
               Upload Files
-              <span className="text-white/40 font-normal ml-1">
+              <span className="text-fg-3 font-normal ml-1">
                 (up to 5 files · images 16MB · videos 64MB)
               </span>
             </Label>
@@ -484,12 +484,12 @@ export default function SubmitProofPage() {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`relative rounded-xl border-2 border-dashed transition-all duration-200 ${
+              className={`relative rounded-lg border-2 border-dashed transition-all duration-200 ${
                 isDragging
-                  ? "border-[#91C687] bg-[#91C687]/10"
+                  ? "border-brand bg-brand-subtle"
                   : uploadedFiles.length === 0
-                  ? "border-white/20 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]"
-                  : "border-white/10 bg-white/[0.02]"
+                  ? "border-stroke-1 bg-surface hover:border-stroke-1 hover:bg-surface-hover"
+                  : "border-stroke-2 bg-surface"
               }`}
             >
               <input
@@ -502,13 +502,13 @@ export default function SubmitProofPage() {
               />
               {uploadedFiles.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center pointer-events-none">
-                  <div className="w-14 h-14 rounded-2xl bg-[#91C687]/10 border border-[#91C687]/20 flex items-center justify-center mb-3">
-                    <Upload className="w-6 h-6 text-[#91C687]" />
+                  <div className="w-14 h-14 rounded-lg bg-brand-subtle border border-stroke-2 flex items-center justify-center mb-3">
+                    <Upload className="w-6 h-6 text-brand-fg" />
                   </div>
-                  <p className="text-white font-medium text-sm">
+                  <p className="text-fg-1 font-medium text-sm">
                     Drag & drop files here
                   </p>
-                  <p className="text-white/40 text-xs mt-1">
+                  <p className="text-fg-3 text-xs mt-1">
                     or click to browse — photos, videos, screenshots
                   </p>
                 </div>
@@ -517,7 +517,7 @@ export default function SubmitProofPage() {
                   {uploadedFiles.map((uf, idx) => (
                     <div
                       key={idx}
-                      className="relative rounded-lg overflow-hidden border border-white/10 bg-white/5 aspect-square"
+                      className="relative rounded-lg overflow-hidden border border-stroke-2 bg-surface aspect-square"
                     >
                       {uf.type === "image" && uf.preview ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -529,11 +529,11 @@ export default function SubmitProofPage() {
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-2">
                           {uf.type === "video" ? (
-                            <Video className="w-8 h-8 text-[#91C687]" />
+                            <Video className="w-8 h-8 text-brand-fg" />
                           ) : (
-                            <FileText className="w-8 h-8 text-[#91C687]" />
+                            <FileText className="w-8 h-8 text-brand-fg" />
                           )}
-                          <p className="text-[10px] text-white/50 text-center leading-tight truncate w-full px-1">
+                          <p className="text-[10px] text-fg-3 text-center leading-tight truncate w-full px-1">
                             {uf.file.name}
                           </p>
                         </div>
@@ -544,15 +544,15 @@ export default function SubmitProofPage() {
                           e.stopPropagation();
                           removeFile(idx);
                         }}
-                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 flex items-center justify-center text-white hover:bg-red-600 transition-colors"
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 flex items-center justify-center text-fg-1 hover:bg-danger transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>
                     </div>
                   ))}
                   {uploadedFiles.length < 5 && (
-                    <div className="rounded-lg border-2 border-dashed border-white/10 flex items-center justify-center aspect-square hover:border-[#91C687]/40 transition-colors">
-                      <Upload className="w-5 h-5 text-white/30" />
+                    <div className="rounded-lg border-2 border-dashed border-stroke-2 flex items-center justify-center aspect-square hover:border-brand transition-colors">
+                      <Upload className="w-5 h-5 text-fg-3" />
                     </div>
                   )}
                 </div>
@@ -560,7 +560,7 @@ export default function SubmitProofPage() {
             </div>
 
             {uploadedFiles.length > 0 && (
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-fg-3">
                 {uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""} selected
               </p>
             )}
@@ -568,44 +568,44 @@ export default function SubmitProofPage() {
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-white/80">
+            <Label className="text-sm font-medium text-fg-1">
               Notes{" "}
-              <span className="text-white/40 font-normal">(optional)</span>
+              <span className="text-fg-3 font-normal">(optional)</span>
             </Label>
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add context about your submission — what did you accomplish? Any details that support your proof..."
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 resize-none min-h-[100px] focus:border-[#91C687]/50"
+              className="bg-surface border-stroke-2 text-fg-1 placeholder:text-fg-3 resize-none min-h-[100px] focus:border-brand"
               maxLength={500}
               disabled={isLoading}
             />
-            <p className="text-[10px] text-white/30 text-right">
+            <p className="text-[10px] text-fg-3 text-right">
               {notes.length}/500
             </p>
           </div>
 
           {/* Submission summary */}
           {uploadedFiles.length > 0 && (
-            <Card className="border-white/10 bg-white/[0.02]">
+            <Card className="border-stroke-2 bg-surface">
               <CardContent className="p-4 space-y-2">
-                <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-fg-2 uppercase tracking-wider">
                   Submission Summary
                 </p>
                 <div className="flex justify-between text-sm">
-                  <span className="text-white/50">Files</span>
-                  <span className="text-white">{uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""}</span>
+                  <span className="text-fg-3">Files</span>
+                  <span className="text-fg-1">{uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-white/50">Proof type</span>
-                  <span className="text-white">
+                  <span className="text-fg-3">Proof type</span>
+                  <span className="text-fg-1">
                     {PROOF_TYPE_OPTIONS.find((o) => o.value === proofType)?.label}
                   </span>
                 </div>
                 {milestone && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-white/50">Milestone</span>
-                    <span className="text-white truncate max-w-[180px]">
+                    <span className="text-fg-3">Milestone</span>
+                    <span className="text-fg-1 truncate max-w-[180px]">
                       {milestone.title}
                     </span>
                   </div>
@@ -616,24 +616,24 @@ export default function SubmitProofPage() {
 
           {/* Error */}
           {submitError && (
-            <Card className="border-red-500/30 bg-red-500/5">
+            <Card className="border-danger bg-danger-subtle">
               <CardContent className="flex items-center gap-3 p-4">
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-                <p className="text-red-300 text-sm">{submitError}</p>
+                <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
+                <p className="text-danger text-sm">{submitError}</p>
               </CardContent>
             </Card>
           )}
 
           {/* Upload progress */}
           {isUploading && (
-            <Card className="border-[#91C687]/20 bg-[#91C687]/5">
+            <Card className="border-stroke-2 bg-brand-subtle">
               <CardContent className="flex items-center gap-3 p-4">
-                <Loader2 className="w-4 h-4 text-[#91C687] animate-spin shrink-0" />
+                <Loader2 className="w-4 h-4 text-brand-fg animate-spin shrink-0" />
                 <div className="flex-1">
-                  <p className="text-sm text-white font-medium">
+                  <p className="text-sm text-fg-1 font-medium">
                     Uploading files...
                   </p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-fg-3">
                     Please don&apos;t close this page
                   </p>
                 </div>
@@ -642,14 +642,14 @@ export default function SubmitProofPage() {
           )}
 
           {isPending && !isUploading && (
-            <Card className="border-[#91C687]/20 bg-[#91C687]/5">
+            <Card className="border-stroke-2 bg-brand-subtle">
               <CardContent className="flex items-center gap-3 p-4">
-                <Zap className="w-4 h-4 text-[#91C687] animate-pulse shrink-0" />
+                <Zap className="w-4 h-4 text-brand-fg animate-pulse shrink-0" />
                 <div>
-                  <p className="text-sm text-white font-medium">
+                  <p className="text-sm text-fg-1 font-medium">
                     AI is analyzing your proof...
                   </p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-fg-3">
                     This usually takes a few seconds
                   </p>
                 </div>
@@ -670,7 +670,7 @@ export default function SubmitProofPage() {
             </Button>
             <Button
               type="submit"
-              variant="gradient"
+             
               className="flex-1"
               disabled={!canSubmit}
               size="lg"
@@ -695,7 +695,7 @@ export default function SubmitProofPage() {
           </div>
 
           {/* Disclaimer */}
-          <p className="text-[11px] text-white/30 text-center leading-relaxed">
+          <p className="text-[11px] text-fg-3 text-center leading-relaxed">
             By submitting, you confirm this proof accurately represents your
             completion of the milestone. Fraudulent submissions may result in
             elimination and account suspension.

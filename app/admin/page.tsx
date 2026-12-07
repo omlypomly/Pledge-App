@@ -76,31 +76,31 @@ export default async function AdminPage() {
   const stats = await getAdminStats();
 
   return (
-    <div className="min-h-screen bg-[#303D31] py-8 px-6">
+    <div className="min-h-screen bg-canvas py-8 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
-          <Shield className="w-8 h-8 text-[#91C687]" />
+          <Shield className="w-8 h-8 text-brand-fg" />
           <div>
-            <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
-            <p className="text-white/50 text-sm">Platform overview and management</p>
+            <h1 className="text-3xl font-bold text-fg-1">Admin Dashboard</h1>
+            <p className="text-fg-3 text-sm">Platform overview and management</p>
           </div>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
-            { icon: Users, label: "Total Users", value: stats.totalUsers.toLocaleString(), color: "text-blue-400", bg: "bg-blue-600/10" },
-            { icon: Trophy, label: "Total Challenges", value: stats.totalChallenges.toLocaleString(), color: "text-[#91C687]", bg: "bg-[#91C687]/10" },
-            { icon: DollarSign, label: "Platform Revenue", value: formatCurrency(stats.totalRevenue), color: "text-emerald-400", bg: "bg-emerald-600/10" },
-            { icon: TrendingUp, label: "Active Challenges", value: stats.activeChallenges.toLocaleString(), color: "text-yellow-400", bg: "bg-yellow-600/10" },
+            { icon: Users, label: "Total Users", value: stats.totalUsers.toLocaleString(), color: "text-info", bg: "bg-info-subtle" },
+            { icon: Trophy, label: "Total Challenges", value: stats.totalChallenges.toLocaleString(), color: "text-brand-fg", bg: "bg-brand-subtle" },
+            { icon: DollarSign, label: "Platform Revenue", value: formatCurrency(stats.totalRevenue), color: "text-success", bg: "bg-success-subtle" },
+            { icon: TrendingUp, label: "Active Challenges", value: stats.activeChallenges.toLocaleString(), color: "text-warning", bg: "bg-warning-subtle" },
           ].map((stat) => (
-            <Card key={stat.label} className="border-white/10 bg-white/5">
+            <Card key={stat.label} className="border-stroke-2 bg-surface">
               <CardContent className="p-5">
                 <div className={`w-10 h-10 rounded-lg ${stat.bg} flex items-center justify-center mb-3`}>
                   <stat.icon className={`w-5 h-5 ${stat.color}`} />
                 </div>
-                <div className="text-2xl font-bold text-white">{stat.value}</div>
-                <div className="text-xs text-white/50 mt-0.5">{stat.label}</div>
+                <div className="text-2xl font-semibold text-fg-1">{stat.value}</div>
+                <div className="text-xs text-fg-3 mt-0.5">{stat.label}</div>
               </CardContent>
             </Card>
           ))}
@@ -108,28 +108,28 @@ export default async function AdminPage() {
 
         {/* Alert Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <Card className={`border-${stats.openDisputes > 0 ? "red" : "white"}-500/30 bg-white/5`}>
+          <Card className={`border-${stats.openDisputes > 0 ? "red" : "white"}-500/30 bg-surface`}>
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-red-600/20 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-red-400" />
+              <div className="w-12 h-12 rounded-full bg-danger-subtle flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6 text-danger" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-white">{stats.openDisputes}</div>
-                <div className="text-sm text-white/60">Open Disputes</div>
+                <div className="text-2xl font-semibold text-fg-1">{stats.openDisputes}</div>
+                <div className="text-sm text-fg-2">Open Disputes</div>
               </div>
               {stats.openDisputes > 0 && (
                 <Badge variant="destructive" className="ml-auto">Needs Review</Badge>
               )}
             </CardContent>
           </Card>
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-yellow-600/20 flex items-center justify-center">
-                <Clock className="w-6 h-6 text-yellow-400" />
+              <div className="w-12 h-12 rounded-full bg-warning-subtle flex items-center justify-center">
+                <Clock className="w-6 h-6 text-warning" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-white">{stats.pendingSubmissions}</div>
-                <div className="text-sm text-white/60">Pending Submissions</div>
+                <div className="text-2xl font-semibold text-fg-1">{stats.pendingSubmissions}</div>
+                <div className="text-sm text-fg-2">Pending Submissions</div>
               </div>
             </CardContent>
           </Card>
@@ -137,15 +137,15 @@ export default async function AdminPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Recent Users */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <Users className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <Users className="w-4 h-4 text-brand-fg" />
                 Recent Users
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-stroke-2">
                 {stats.recentUsers.map((user) => (
                   <div key={user.id} className="flex items-center gap-3 p-4">
                     <Avatar className="w-8 h-8">
@@ -153,15 +153,15 @@ export default async function AdminPage() {
                       <AvatarFallback>{user.displayName?.[0] ?? "?"}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-white truncate">{user.displayName || "Anonymous"}</div>
-                      <div className="text-xs text-white/40 truncate">{user.email}</div>
+                      <div className="text-sm font-medium text-fg-1 truncate">{user.displayName || "Anonymous"}</div>
+                      <div className="text-xs text-fg-3 truncate">{user.email}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       {user.role === "ADMIN" && <Badge variant="default">Admin</Badge>}
                       {user.isBanned ? (
-                        <XCircle className="w-4 h-4 text-red-400" />
+                        <XCircle className="w-4 h-4 text-danger" />
                       ) : (
-                        <CheckCircle className="w-4 h-4 text-emerald-400" />
+                        <CheckCircle className="w-4 h-4 text-success" />
                       )}
                     </div>
                   </div>
@@ -171,20 +171,20 @@ export default async function AdminPage() {
           </Card>
 
           {/* Recent Challenges */}
-          <Card className="border-white/10 bg-white/5">
+          <Card className="border-stroke-2 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <Trophy className="w-4 h-4 text-[#91C687]" />
+              <CardTitle className="flex items-center gap-2 text-fg-1">
+                <Trophy className="w-4 h-4 text-brand-fg" />
                 Recent Challenges
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-stroke-2">
                 {stats.recentChallenges.map((challenge) => (
                   <div key={challenge.id} className="flex items-center gap-3 p-4">
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-white truncate">{challenge.name}</div>
-                      <div className="text-xs text-white/40">
+                      <div className="text-sm font-medium text-fg-1 truncate">{challenge.name}</div>
+                      <div className="text-xs text-fg-3">
                         by {challenge.creator.displayName} · {challenge._count.participants} participants
                       </div>
                     </div>
@@ -201,7 +201,7 @@ export default async function AdminPage() {
                       >
                         {challenge.status}
                       </Badge>
-                      <span className="text-xs text-emerald-400 font-semibold">
+                      <span className="text-xs text-success font-semibold">
                         {formatCurrency(challenge.prizePool)}
                       </span>
                     </div>

@@ -33,23 +33,35 @@ export async function POST(req: NextRequest) {
         const { challengeId, userId, participantId, type } = pi.metadata;
 
         if (type === "stake_deposit" && challengeId && participantId) {
+          // Stripe can deliver the same event more than once, so only count a stake once.
+          const participant = await prisma.participant.findUnique({ where: { id: participantId } });
+          if (!participant || participant.depositedAt) break;
+
+          const amount = pi.amount / 100;
           await prisma.$transaction([
             prisma.participant.update({
               where: { id: participantId },
-              data: { depositedAt: new Date() },
+              data: { depositedAt: new Date(), stripePaymentIntentId: pi.id },
             }),
-            prisma.transaction.updateMany({
-              where: { stripePaymentIntentId: pi.id },
-              data: { status: "COMPLETED" },
+            prisma.transaction.create({
+              data: {
+                userId,
+                challengeId,
+                type: "DEPOSIT",
+                status: "COMPLETED",
+                amount,
+                stripePaymentIntentId: pi.id,
+                description: "Stake deposit",
+              },
             }),
             prisma.challenge.update({
               where: { id: challengeId },
-              data: { prizePool: { increment: pi.amount / 100 } },
+              data: { prizePool: { increment: amount } },
             }),
             prisma.user.update({
               where: { id: userId },
               data: {
-                totalStaked: { increment: pi.amount / 100 },
+                totalStaked: { increment: amount },
                 challengesEntered: { increment: 1 },
               },
             }),

@@ -39,24 +39,24 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
   const handleVote = async (type: "APPROVE" | "REJECT") => {
     setVoting(true);
     try {
-      const result = await voteOnSubmission(submission.id, type);
+      await voteOnSubmission(submission.id, type);
       setVoted(true);
-      toast.success(type === "APPROVE" ? "Vote cast: Approved ✓" : "Vote cast: Rejected ✗");
+      toast.success(type === "APPROVE" ? "You voted to approve" : "You voted to reject");
       onVoted?.();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Vote failed");
+      toast.error(err instanceof Error ? err.message : "Your vote didn't go through. Try again.");
     } finally {
       setVoting(false);
     }
   };
 
   return (
-    <Card className="border-yellow-500/20 bg-white/5">
+    <Card className="border-stroke-2 bg-surface">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-sm font-medium text-white">
+              <span className="text-sm font-medium text-fg-1">
                 {submission.participant.user.displayName || "Anonymous"}
               </span>
               <Badge variant="warning" className="text-xs">
@@ -64,7 +64,7 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
                 Needs Vote
               </Badge>
             </div>
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-fg-3">
               Milestone: {submission.milestone.title}
               {submission.votingDeadline && (
                 <span className="ml-2">· Deadline: {formatRelativeTime(submission.votingDeadline)}</span>
@@ -79,12 +79,12 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
           <div className="grid grid-cols-2 gap-2">
             {submission.proofUrls.slice(0, 4).map((url, i) => (
               <a key={i} href={url} target="_blank" rel="noopener noreferrer">
-                <div className="relative aspect-square rounded-lg overflow-hidden bg-white/5 border border-white/10">
+                <div className="relative aspect-square rounded-lg overflow-hidden bg-surface border border-stroke-2">
                   <Image
                     src={url}
                     alt={`Proof ${i + 1}`}
                     fill
-                    className="object-cover hover:scale-105 transition-transform"
+                    className="object-cover transition-transform"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = "none";
@@ -98,24 +98,24 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
 
         {/* Notes */}
         {submission.notes && (
-          <p className="text-sm text-white/60 italic">"{submission.notes}"</p>
+          <p className="text-sm text-fg-2 italic">&ldquo;{submission.notes}&rdquo;</p>
         )}
 
         {/* AI Analysis */}
         {submission.aiConfidence !== null && (
-          <div className="p-3 rounded-lg bg-[#91C687]/10 border border-[#91C687]/20">
+          <div className="p-3 rounded-lg bg-brand-subtle border border-stroke-2">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs text-white/50">AI Confidence</span>
-              <span className={`text-sm font-bold ${
-                (submission.aiConfidence ?? 0) >= 60 ? "text-emerald-400" :
-                (submission.aiConfidence ?? 0) >= 40 ? "text-yellow-400" : "text-red-400"
+              <span className="text-xs text-fg-3">AI Confidence</span>
+              <span className={`text-sm font-semibold ${
+                (submission.aiConfidence ?? 0) >= 60 ? "text-success" :
+                (submission.aiConfidence ?? 0) >= 40 ? "text-warning" : "text-danger"
               }`}>
                 {submission.aiConfidence}%
               </span>
             </div>
             <Progress value={submission.aiConfidence} className="h-1.5 mb-2" />
             {submission.aiAnalysis && (
-              <p className="text-xs text-white/50">{submission.aiAnalysis}</p>
+              <p className="text-xs text-fg-3">{submission.aiAnalysis}</p>
             )}
           </div>
         )}
@@ -123,13 +123,13 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
         {/* Current Votes */}
         {totalVotes > 0 && (
           <div>
-            <div className="flex justify-between text-xs text-white/50 mb-1">
-              <span className="text-emerald-400">{submission.communityApprove} approve</span>
-              <span className="text-red-400">{submission.communityReject} reject</span>
+            <div className="flex justify-between text-xs text-fg-3 mb-1">
+              <span className="text-success">{submission.communityApprove} approve</span>
+              <span className="text-danger">{submission.communityReject} reject</span>
             </div>
-            <div className="h-2 rounded-full overflow-hidden bg-red-500/30">
+            <div className="h-2 rounded-full overflow-hidden bg-danger-subtle">
               <div
-                className="h-full bg-emerald-500 transition-all"
+                className="h-full bg-success transition-all"
                 style={{ width: `${approvePercent}%` }}
               />
             </div>
@@ -140,7 +140,7 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
         {!voted ? (
           <div className="flex gap-3">
             <Button
-              className="flex-1 bg-emerald-600 hover:bg-emerald-500"
+              className="flex-1 bg-success hover:bg-success"
               onClick={() => handleVote("APPROVE")}
               disabled={voting}
             >
@@ -158,8 +158,8 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
             </Button>
           </div>
         ) : (
-          <div className="text-center text-sm text-white/50">
-            <CheckCircle className="w-4 h-4 inline mr-1 text-emerald-400" />
+          <div className="text-center text-sm text-fg-3">
+            <CheckCircle className="w-4 h-4 inline mr-1 text-success" />
             Vote submitted
           </div>
         )}

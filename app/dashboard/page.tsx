@@ -26,7 +26,6 @@ import {
   ArrowRight,
   Zap,
   ThumbsUp,
-  ThumbsDown,
 } from "lucide-react";
 import { formatDistanceToNow, differenceInDays } from "date-fns";
 
@@ -104,29 +103,29 @@ export default async function DashboardPage() {
       label: "Active Challenges",
       value: activeChallenges.length,
       icon: Trophy,
-      color: "text-[#91C687]",
-      bg: "bg-[#91C687]/10",
+      color: "text-brand-fg",
+      bg: "bg-brand-subtle",
     },
     {
       label: "Total Earned",
       value: formatCurrency(user.totalEarned),
       icon: DollarSign,
-      color: "text-emerald-400",
-      bg: "bg-emerald-500/10",
+      color: "text-success",
+      bg: "bg-success-subtle",
     },
     {
       label: "Current Streak",
       value: `${user.streakCount} days`,
       icon: Flame,
-      color: "text-orange-400",
-      bg: "bg-orange-500/10",
+      color: "text-warning",
+      bg: "bg-warning-subtle",
     },
     {
       label: "Win Rate",
       value: `${winRate}%`,
       icon: Target,
-      color: "text-blue-400",
-      bg: "bg-blue-500/10",
+      color: "text-info",
+      bg: "bg-info-subtle",
     },
   ];
 
@@ -134,19 +133,19 @@ export default async function DashboardPage() {
     user.displayName?.split(" ")[0] || user.username || "Champion";
 
   return (
-    <div className="min-h-screen bg-[#303D31] text-white">
+    <div className="min-h-screen bg-canvas text-fg-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-white">
+            <h1 className="text-3xl font-bold text-fg-1">
               {getGreeting(displayName)}
             </h1>
-            <p className="text-white/50 mt-1">
+            <p className="text-fg-3 mt-1">
               Level {user.level} · {user.xp.toLocaleString()} XP
             </p>
           </div>
-          <Button variant="gradient" asChild>
+          <Button asChild>
             <Link href="/challenges/create">
               <PlusCircle className="w-4 h-4" />
               New Challenge
@@ -161,18 +160,18 @@ export default async function DashboardPage() {
             return (
               <Card
                 key={stat.label}
-                className="relative overflow-hidden border-white/10 bg-white/[0.03] backdrop-blur-sm"
+                className="relative overflow-hidden border-stroke-2 bg-surface"
               >
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
-                      <p className="text-sm text-white/50">{stat.label}</p>
-                      <p className="text-2xl font-bold text-white">
+                      <p className="text-sm text-fg-3">{stat.label}</p>
+                      <p className="text-2xl font-semibold text-fg-1">
                         {stat.value}
                       </p>
                     </div>
                     <div
-                      className={`flex items-center justify-center w-10 h-10 rounded-xl ${stat.bg}`}
+                      className={`flex items-center justify-center w-10 h-10 rounded-lg ${stat.bg}`}
                     >
                       <Icon className={`w-5 h-5 ${stat.color}`} />
                     </div>
@@ -189,11 +188,11 @@ export default async function DashboardPage() {
             {/* My Active Challenges */}
             <section>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-fg-1">
                   My Active Challenges
                 </h2>
                 <Button variant="ghost" size="sm" asChild>
-                  <Link href="/challenges" className="text-[#91C687] hover:text-[#91C687]">
+                  <Link href="/challenges" className="text-brand-fg hover:text-brand-fg">
                     View all
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </Link>
@@ -201,22 +200,22 @@ export default async function DashboardPage() {
               </div>
 
               {activeChallenges.length === 0 ? (
-                <Card className="border-dashed border-white/20 bg-transparent">
+                <Card className="border-dashed border-stroke-1 bg-transparent">
                   <CardContent className="flex flex-col items-center justify-center py-16 text-center gap-4">
-                    <div className="w-16 h-16 rounded-2xl bg-[#91C687]/10 border border-[#91C687]/20 flex items-center justify-center">
-                      <Trophy className="w-8 h-8 text-[#91C687]" />
+                    <div className="w-16 h-16 rounded-lg bg-brand-subtle border border-stroke-2 flex items-center justify-center">
+                      <Trophy className="w-8 h-8 text-brand-fg" />
                     </div>
                     <div>
-                      <p className="text-white font-semibold text-lg">
+                      <p className="text-fg-1 font-semibold text-lg">
                         No active challenges
                       </p>
-                      <p className="text-white/50 text-sm mt-1">
+                      <p className="text-fg-3 text-sm mt-1">
                         Put your money where your mouth is. Create or join a
                         challenge.
                       </p>
                     </div>
                     <div className="flex gap-3">
-                      <Button variant="gradient" asChild>
+                      <Button asChild>
                         <Link href="/challenges/create">
                           <PlusCircle className="w-4 h-4" />
                           Create Challenge
@@ -254,7 +253,7 @@ export default async function DashboardPage() {
                     return (
                       <Card
                         key={challenge.id}
-                        className={`border-white/10 bg-white/[0.03] overflow-hidden transition-all hover:border-[#91C687]/30 ${
+                        className={`border-stroke-2 bg-surface overflow-hidden transition-all hover:border-brand ${
                           isEliminated ? "opacity-60" : ""
                         }`}
                       >
@@ -262,7 +261,7 @@ export default async function DashboardPage() {
                           <div className="flex items-start justify-between gap-4 mb-4">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-semibold text-white truncate">
+                                <h3 className="font-bold text-fg-1 truncate">
                                   {challenge.name}
                                 </h3>
                                 <Badge
@@ -274,7 +273,7 @@ export default async function DashboardPage() {
                                   {isEliminated ? "ELIMINATED" : "ACTIVE"}
                                 </Badge>
                               </div>
-                              <div className="flex items-center gap-3 text-xs text-white/50">
+                              <div className="flex items-center gap-3 text-xs text-fg-3">
                                 <span className="flex items-center gap-1">
                                   <Users className="w-3 h-3" />
                                   {challenge._count.participants} participants
@@ -296,7 +295,7 @@ export default async function DashboardPage() {
                           </div>
 
                           <div className="space-y-2 mb-4">
-                            <div className="flex justify-between text-xs text-white/50">
+                            <div className="flex justify-between text-xs text-fg-3">
                               <span>Milestones</span>
                               <span>
                                 {completedMilestones}/{totalMilestones}{" "}
@@ -310,8 +309,8 @@ export default async function DashboardPage() {
                           </div>
 
                           <div className="flex items-center justify-between">
-                            <div className="text-sm text-white/60">
-                              <span className="text-emerald-400 font-semibold">
+                            <div className="text-sm text-fg-2">
+                              <span className="text-success font-semibold">
                                 {formatCurrency(challenge.stakeAmount)}
                               </span>{" "}
                               staked
@@ -334,7 +333,7 @@ export default async function DashboardPage() {
             {/* Upcoming Milestones */}
             {upcomingMilestones.length > 0 && (
               <section>
-                <h2 className="text-xl font-bold text-white mb-4">
+                <h2 className="text-xl font-bold text-fg-1 mb-4">
                   Upcoming Milestones
                 </h2>
                 <div className="space-y-3">
@@ -347,30 +346,30 @@ export default async function DashboardPage() {
                     return (
                       <Card
                         key={milestone.id}
-                        className="border-white/10 bg-white/[0.03]"
+                        className="border-stroke-2 bg-surface"
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center gap-4">
                             <div
-                              className={`flex items-center justify-center w-10 h-10 rounded-xl shrink-0 ${
+                              className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${
                                 isUrgent
-                                  ? "bg-red-500/10 border border-red-500/20"
-                                  : "bg-[#91C687]/10 border border-[#91C687]/20"
+                                  ? "bg-danger-subtle border border-stroke-2"
+                                  : "bg-brand-subtle border border-stroke-2"
                               }`}
                             >
                               <Calendar
                                 className={`w-4 h-4 ${
                                   isUrgent
-                                    ? "text-red-400"
-                                    : "text-[#91C687]"
+                                    ? "text-danger"
+                                    : "text-brand-fg"
                                 }`}
                               />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold text-white truncate">
+                              <p className="text-sm font-semibold text-fg-1 truncate">
                                 {milestone.title}
                               </p>
-                              <p className="text-xs text-white/50 truncate">
+                              <p className="text-xs text-fg-3 truncate">
                                 {milestone.challengeName}
                               </p>
                             </div>
@@ -378,8 +377,8 @@ export default async function DashboardPage() {
                               <p
                                 className={`text-xs font-semibold ${
                                   isUrgent
-                                    ? "text-red-400"
-                                    : "text-white/60"
+                                    ? "text-danger"
+                                    : "text-fg-2"
                                 }`}
                               >
                                 {daysUntil === 0
@@ -388,7 +387,7 @@ export default async function DashboardPage() {
                                   ? "Due tomorrow"
                                   : `${daysUntil}d left`}
                               </p>
-                              <p className="text-[10px] text-white/40">
+                              <p className="text-[10px] text-fg-3">
                                 {new Date(milestone.deadline).toLocaleDateString()}
                               </p>
                             </div>
@@ -413,7 +412,7 @@ export default async function DashboardPage() {
           <div className="space-y-6">
             {/* Pending Votes */}
             {pendingVotes.length > 0 && (
-              <Card className="border-white/10 bg-white/[0.03]">
+              <Card className="border-stroke-2 bg-surface">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base">Pending Votes</CardTitle>
@@ -426,7 +425,7 @@ export default async function DashboardPage() {
                   {pendingVotes.map((submission) => (
                     <div
                       key={submission.id}
-                      className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-2"
+                      className="p-3 rounded-lg bg-surface border border-stroke-2 space-y-2"
                     >
                       <div className="flex items-center gap-2">
                         <Avatar className="w-7 h-7">
@@ -439,43 +438,21 @@ export default async function DashboardPage() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-white truncate">
+                          <p className="text-xs font-medium text-fg-1 truncate">
                             {submission.participant.user.displayName ??
                               "Unknown"}
                           </p>
-                          <p className="text-[10px] text-white/50 truncate">
+                          <p className="text-[10px] text-fg-3 truncate">
                             {submission.milestone.title}
                           </p>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="success"
-                          size="sm"
-                          className="flex-1 h-7 text-xs"
-                          asChild
-                        >
-                          <Link
-                            href={`/challenges/${submission.challengeId}`}
-                          >
-                            <ThumbsUp className="w-3 h-3" />
-                            Vote
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          className="flex-1 h-7 text-xs"
-                          asChild
-                        >
-                          <Link
-                            href={`/challenges/${submission.challengeId}`}
-                          >
-                            <ThumbsDown className="w-3 h-3" />
-                            Reject
-                          </Link>
-                        </Button>
-                      </div>
+                      <Button variant="outline" size="sm" className="w-full" asChild>
+                        <Link href={`/challenges/${submission.challengeId}#votes`}>
+                          <ThumbsUp className="w-3 h-3" />
+                          Review and vote
+                        </Link>
+                      </Button>
                     </div>
                   ))}
                 </CardContent>
@@ -483,13 +460,13 @@ export default async function DashboardPage() {
             )}
 
             {/* Activity Feed */}
-            <Card className="border-white/10 bg-white/[0.03]">
+            <Card className="border-stroke-2 bg-surface">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Activity Feed</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
                 {activityFeed.length === 0 ? (
-                  <p className="text-sm text-white/40 text-center py-4">
+                  <p className="text-sm text-fg-3 text-center py-4">
                     No recent activity
                   </p>
                 ) : (
@@ -511,25 +488,25 @@ export default async function DashboardPage() {
                         <div
                           className={`flex items-center justify-center w-7 h-7 rounded-full shrink-0 mt-0.5 ${
                             isPositive
-                              ? "bg-emerald-500/10"
+                              ? "bg-success-subtle"
                               : isNegative
-                              ? "bg-red-500/10"
-                              : "bg-white/5"
+                              ? "bg-danger-subtle"
+                              : "bg-surface"
                           }`}
                         >
                           {isPositive ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                           ) : isNegative ? (
-                            <XCircle className="w-3.5 h-3.5 text-red-400" />
+                            <XCircle className="w-3.5 h-3.5 text-danger" />
                           ) : (
-                            <Zap className="w-3.5 h-3.5 text-[#91C687]" />
+                            <Zap className="w-3.5 h-3.5 text-brand-fg" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-white leading-snug">
+                          <p className="text-xs font-medium text-fg-1 leading-snug">
                             {notification.title}
                           </p>
-                          <p className="text-[10px] text-white/40 mt-0.5 truncate">
+                          <p className="text-[10px] text-fg-3 mt-0.5 truncate">
                             {notification.challenge?.name &&
                               `${notification.challenge.name} · `}
                             {formatDistanceToNow(
@@ -539,7 +516,7 @@ export default async function DashboardPage() {
                           </p>
                         </div>
                         {!notification.isRead && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#91C687] shrink-0 mt-2" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-2" />
                         )}
                       </div>
                     );
@@ -549,12 +526,12 @@ export default async function DashboardPage() {
             </Card>
 
             {/* Quick Actions */}
-            <Card className="border-[#91C687]/20 bg-[#91C687]/5">
+            <Card className="border-stroke-2 bg-brand-subtle">
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-bold text-fg-1">
                   Quick Actions
                 </h3>
-                <Button variant="gradient" className="w-full" asChild>
+                <Button className="w-full" asChild>
                   <Link href="/challenges/create">
                     <PlusCircle className="w-4 h-4" />
                     Create a Challenge

@@ -11,6 +11,7 @@ const isPublicRoute = createRouteMatcher([
   "/leaderboard",
   "/challenges(.*)",
   "/api/webhooks(.*)",
+  "/api/cron(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, request: NextRequest) => {

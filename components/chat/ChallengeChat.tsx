@@ -98,7 +98,7 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-48 text-white/40">
+      <div className="flex items-center justify-center h-48 text-fg-3">
         <Loader2 className="w-5 h-5 animate-spin mr-2" />
         Loading chat...
       </div>
@@ -106,11 +106,11 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
   }
 
   return (
-    <div className="flex flex-col h-96 bg-white/5 rounded-xl border border-white/10 overflow-hidden">
+    <div className="flex flex-col h-96 bg-surface rounded-lg border border-stroke-2 overflow-hidden">
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
-          <div className="text-center text-white/30 text-sm py-8">
+          <div className="text-center text-fg-3 text-sm py-8">
             No messages yet. Say hi! 👋
           </div>
         )}
@@ -121,7 +121,7 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
           if (msg.isSystem) {
             return (
               <div key={msg.id} className="text-center">
-                <span className="text-xs text-white/40 bg-white/5 px-3 py-1 rounded-full">
+                <span className="text-xs text-fg-3 bg-surface px-3 py-1 rounded-full">
                   {msg.content}
                 </span>
               </div>
@@ -141,20 +141,20 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
               </Avatar>
               <div className={`max-w-xs ${isOwn ? "items-end" : "items-start"} flex flex-col`}>
                 {!isOwn && (
-                  <span className="text-xs text-white/50 mb-1">
+                  <span className="text-xs text-fg-3 mb-1">
                     {msg.user.displayName || "Anonymous"}
                   </span>
                 )}
                 <div
-                  className={`px-3 py-2 rounded-xl text-sm ${
+                  className={`px-3 py-2 rounded-lg text-sm ${
                     isOwn
-                      ? "bg-[#91C687] text-white rounded-tr-sm"
-                      : "bg-white/10 text-white/90 rounded-tl-sm"
+                      ? "bg-brand text-fg-1 rounded-tr-sm"
+                      : "bg-surface-3 text-fg-1 rounded-tl-sm"
                   }`}
                 >
                   {msg.content}
                 </div>
-                <span className="text-xs text-white/30 mt-0.5">
+                <span className="text-xs text-fg-3 mt-0.5">
                   {formatRelativeTime(new Date(msg.createdAt))}
                 </span>
               </div>
@@ -165,13 +165,13 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-white/10 flex gap-2">
+      <div className="p-3 border-t border-stroke-2 flex gap-2">
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Type a message..."
-          className="flex-1 bg-white/5 border-white/10"
+          className="flex-1 bg-surface border-stroke-2"
           disabled={sending}
           maxLength={1000}
         />
@@ -179,7 +179,7 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
           size="icon"
           onClick={sendMessage}
           disabled={!input.trim() || sending}
-          className="bg-[#91C687] hover:bg-[#91C687]"
+          className="bg-brand hover:bg-brand"
         >
           {sending ? (
             <Loader2 className="w-4 h-4 animate-spin" />

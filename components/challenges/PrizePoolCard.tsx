@@ -33,10 +33,10 @@ export default function PrizePoolCard({
     : netPool / Math.max(1, participantCount);
 
   return (
-    <Card className="border-[#91C687]/30 bg-gradient-to-b from-[#91C687]/10 to-transparent sticky top-4">
+    <Card className="bg-surface-2 border-brand to-transparent sticky top-4">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-white">
-          <Trophy className="w-5 h-5 text-yellow-400" />
+        <CardTitle className="flex items-center gap-2 text-fg-1">
+          <Trophy className="w-5 h-5 text-brand-fg" />
           Prize Pool
           {status === "ACTIVE" && (
             <Badge variant="success" className="ml-auto text-xs">Live</Badge>
@@ -45,48 +45,48 @@ export default function PrizePoolCard({
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Total Pool */}
-        <div className="text-center py-4 rounded-xl bg-gradient-to-b from-yellow-400/10 to-transparent border border-yellow-400/20">
-          <div className="text-4xl font-bold text-yellow-400">
+        <div className="bg-surface-2 text-center py-4 rounded-lg to-transparent border border-stroke-2">
+          <div className="font-display text-title-1 font-semibold text-fg-1">
             {formatCurrency(prizePool)}
           </div>
-          <div className="text-xs text-white/50 mt-1">Total Prize Pool</div>
+          <div className="text-xs text-fg-3 mt-1">Total Prize Pool</div>
         </div>
 
         {/* Breakdown */}
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-white/60">Platform fee ({platformFeePercent}%)</span>
-            <span className="text-red-400">-{formatCurrency(prizePool * platformFeePercent / 100)}</span>
+            <span className="text-fg-2">Platform fee ({platformFeePercent}%)</span>
+            <span className="text-danger">-{formatCurrency(prizePool * platformFeePercent / 100)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/60">Net to winners</span>
-            <span className="text-emerald-400 font-semibold">{formatCurrency(netPool)}</span>
+            <span className="text-fg-2">Net to winners</span>
+            <span className="text-success font-semibold">{formatCurrency(netPool)}</span>
           </div>
           {participantCount > 0 && (
-            <div className="flex justify-between border-t border-white/10 pt-2">
-              <span className="text-white/60">Est. per winner</span>
-              <span className="text-[#91C687] font-bold">{formatCurrency(estimatedPayout)}</span>
+            <div className="flex justify-between border-t border-stroke-2 pt-2">
+              <span className="text-fg-2">Est. per winner</span>
+              <span className="text-brand-fg font-semibold">{formatCurrency(estimatedPayout)}</span>
             </div>
           )}
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="text-center p-2.5 rounded-lg bg-white/5 border border-white/10">
-            <Users className="w-4 h-4 text-[#91C687] mx-auto mb-1" />
-            <div className="text-lg font-bold text-white">{participantCount}</div>
-            <div className="text-xs text-white/40">of {maxParticipants}</div>
+          <div className="text-center p-2.5 rounded-lg bg-surface border border-stroke-2">
+            <Users className="w-4 h-4 text-brand-fg mx-auto mb-1" />
+            <div className="text-lg font-semibold text-fg-1">{participantCount}</div>
+            <div className="text-xs text-fg-3">of {maxParticipants}</div>
           </div>
-          <div className="text-center p-2.5 rounded-lg bg-white/5 border border-white/10">
-            <DollarSign className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
-            <div className="text-lg font-bold text-white">{formatCurrency(stakeAmount)}</div>
-            <div className="text-xs text-white/40">per person</div>
+          <div className="text-center p-2.5 rounded-lg bg-surface border border-stroke-2">
+            <DollarSign className="w-4 h-4 text-success mx-auto mb-1" />
+            <div className="text-lg font-semibold text-fg-1">{formatCurrency(stakeAmount)}</div>
+            <div className="text-xs text-fg-3">per person</div>
           </div>
         </div>
 
         {/* Spots remaining */}
         <div>
-          <div className="flex justify-between text-xs text-white/50 mb-1.5">
+          <div className="flex justify-between text-xs text-fg-3 mb-1.5">
             <span>Spots filled</span>
             <span>{participantCount}/{maxParticipants}</span>
           </div>
@@ -95,18 +95,18 @@ export default function PrizePoolCard({
 
         {/* Time remaining */}
         {endsAt && status === "ACTIVE" && (
-          <div className="flex items-center gap-2 text-sm text-white/60">
-            <Clock className="w-4 h-4 text-[#91C687]" />
+          <div className="flex items-center gap-2 text-sm text-fg-2">
+            <Clock className="w-4 h-4 text-brand-fg" />
             <span>Ends {formatRelativeTime(endsAt)}</span>
           </div>
         )}
 
         {/* User's stake */}
         {userStake && (
-          <div className="p-3 rounded-lg bg-[#91C687]/10 border border-[#91C687]/30 text-center">
-            <div className="text-xs text-white/50">Your stake</div>
-            <div className="text-lg font-bold text-[#91C687]">{formatCurrency(userStake)}</div>
-            <div className="text-xs text-white/40 mt-0.5">
+          <div className="p-3 rounded-lg bg-brand-subtle border border-brand text-center">
+            <div className="text-xs text-fg-3">Your stake</div>
+            <div className="text-lg font-semibold text-brand-fg">{formatCurrency(userStake)}</div>
+            <div className="text-xs text-fg-3 mt-0.5">
               {estimatedPayout > userStake
                 ? `+${formatCurrency(estimatedPayout - userStake)} potential gain`
                 : "At risk"}

@@ -1,47 +1,212 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens, modelled on Fluent 2: neutral surfaces, one brand ramp,
+ * 4px corners, a 14px body size and soft two-layer shadows.
+ * Light values sit on :root and dark values on .dark.
+ */
 :root {
-  --background: 120 13% 21%;
-  --foreground: 200 100% 97%;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f7;
+  --surface-3: #efefef;
+  --surface-hover: #f2f2f2;
+  --surface-pressed: #e4e4e4;
+
+  --fg-1: #0a0a0a;
+  --fg-2: #2e2e2e;
+  --fg-3: #5c5c5c;
+  --fg-disabled: #bdbdbd;
+
+  --stroke-1: #cfcfcf;
+  --stroke-2: #e6e6e6;
+  --stroke-accessible: #616161;
+
+  --brand: #2f7d32;
+  --brand-hover: #286b2b;
+  --brand-pressed: #1f5422;
+  --brand-subtle: #e8f3e6;
+  --brand-fg: #2f7d32;
+  --on-brand: #ffffff;
+
+  --danger: #c50f1f;
+  --danger-subtle: #fdf3f4;
+  --success: #107c10;
+  --success-subtle: #f1faf1;
+  --warning: #bc4b09;
+  --warning-subtle: #fff9f5;
+  --info: #0f6cbd;
+  --info-subtle: #ebf3fc;
+
+  --marigold: #a86c00;
+  --marigold-subtle: #fff6dd;
+  --peach: #c4501d;
+  --peach-subtle: #fff0e8;
+  --teal: #00777a;
+  --teal-subtle: #e3f6f5;
+  --sky: #1868b8;
+  --sky-subtle: #e6f1fc;
+
+  --shadow-a: rgb(0 0 0 / 0.12);
+  --shadow-b: rgb(0 0 0 / 0.14);
+}
+
+.dark {
+  --canvas: #000000;
+  --surface: #000000;
+  --surface-2: #0c0c0c;
+  --surface-3: #171717;
+  --surface-hover: #1c1c1c;
+  --surface-pressed: #0c0c0c;
+
+  --fg-1: #ffffff;
+  --fg-2: #dedede;
+  --fg-3: #a8a8a8;
+  --fg-disabled: #5c5c5c;
+
+  --stroke-1: #4a4a4a;
+  --stroke-2: #262626;
+  --stroke-accessible: #adadad;
+
+  --brand: #91c687;
+  --brand-hover: #a5d39c;
+  --brand-pressed: #7db373;
+  --brand-subtle: #16240f;
+  --brand-fg: #a5d39c;
+  --on-brand: #10200d;
+
+  --danger: #dc626d;
+  --danger-subtle: #3f1011;
+  --success: #54b054;
+  --success-subtle: #052505;
+  --warning: #faa06b;
+  --warning-subtle: #4a1e04;
+  --info: #479ef5;
+  --info-subtle: #082338;
+
+  --marigold: #f9c74f;
+  --marigold-subtle: #3a2f12;
+  --peach: #ff9b6a;
+  --peach-subtle: #3d2318;
+  --teal: #5cd0c8;
+  --teal-subtle: #133432;
+  --sky: #7cb9f4;
+  --sky-subtle: #172b40;
+
+  --shadow-a: rgb(255 255 255 / 0.06);
+  --shadow-b: rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-stroke-1: var(--stroke-1);
+  --color-stroke-2: var(--stroke-2);
+  --color-stroke-accessible: var(--stroke-accessible);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-fg: var(--brand-fg);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Playful accents for illustrations, icons and highlights. */
+  --color-marigold: var(--marigold);
+  --color-marigold-subtle: var(--marigold-subtle);
+  --color-peach: var(--peach);
+  --color-peach-subtle: var(--peach-subtle);
+  --color-teal: var(--teal);
+  --color-teal-subtle: var(--teal-subtle);
+  --color-sky: var(--sky);
+  --color-sky-subtle: var(--sky-subtle);
+
+  /* Kept so the default ring and background utilities follow the theme. */
+  --color-background: var(--canvas);
+  --color-foreground: var(--fg-1);
+  --color-ring: var(--stroke-accessible);
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+
+  /* Fluent 2 type ramp */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 22px;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 28px;
+  --text-title-3: 24px;
+  --text-title-3--line-height: 32px;
+  --text-title-2: 28px;
+  --text-title-2--line-height: 36px;
+  --text-title-1: 32px;
+  --text-title-1--line-height: 40px;
+  --text-large-title: 40px;
+  --text-large-title--line-height: 52px;
+  --text-display: 68px;
+  --text-display--line-height: 92px;
+
+  /* Fluent corner radii */
+  --radius-sm: 2px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  /* Fluent elevation */
+  --shadow-2: 0 0 2px var(--shadow-a), 0 1px 2px var(--shadow-b);
+  --shadow-4: 0 0 2px var(--shadow-a), 0 2px 4px var(--shadow-b);
+  --shadow-8: 0 0 2px var(--shadow-a), 0 4px 8px var(--shadow-b);
+  --shadow-16: 0 0 2px var(--shadow-a), 0 8px 16px var(--shadow-b);
+  --shadow-28: 0 0 8px var(--shadow-a), 0 14px 28px var(--shadow-b);
+  --shadow-64: 0 0 8px var(--shadow-a), 0 32px 64px var(--shadow-b);
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 body {
-  background: #303D31;
-  color: #D9F6FF;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--canvas);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(145,198,135,0.04); }
-::-webkit-scrollbar-thumb { background: rgba(145,198,135,0.35); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(145,198,135,0.6); }
-@keyframes float { 0%,100%{transform:translateY(0px)}50%{transform:translateY(-10px)} }
-@keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(145,198,135,0.25)}50%{box-shadow:0 0 40px rgba(145,198,135,0.5)} }
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
-.gradient-text {
-  background: linear-gradient(135deg, #91C687, #D9F6FF, #AFC2D5);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.glass {
-  background: rgba(217,246,255,0.04);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(217,246,255,0.08);
-}
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(145,198,135,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(145,198,135,0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--stroke-1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--stroke-accessible); }
+:focus-visible { outline: 2px solid var(--stroke-accessible); outline-offset: 2px; }
+/* Motion: small, springy, and off for people who prefer reduced motion. */
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.hover-wiggle:hover .wiggle-target { animation: wiggle 400ms ease-in-out; }
+.lift { transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease, border-color 160ms ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-16); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .lift:hover { transform: none; }
 }

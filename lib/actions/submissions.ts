@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { verifyMilestoneProof } from "@/lib/ai/verification";
+import { inspectProofImages, summarizeProofChecks } from "@/lib/ai/proof-checks";
 import { addHours } from "date-fns";
 
 export async function submitMilestoneProof(data: {
@@ -59,13 +60,47 @@ export async function submitMilestoneProof(data: {
 
   // Run AI verification
   try {
-    const aiResult = await verifyMilestoneProof(
+    // File checks the AI can't do reliably: reused photos and photo dates.
+    const facts = await inspectProofImages(data.proofUrls);
+    const hashes = facts.map((f) => f.sha256).filter((h): h is string => Boolean(h));
+    const earlier = hashes.length
+      ? await prisma.submission.findMany({
+          where: {
+            challengeId: data.challengeId,
+            id: { not: submission.id },
+            OR: hashes.map((h) => ({ pHashFingerprint: { contains: h } })),
+          },
+          select: { pHashFingerprint: true },
+        })
+      : [];
+    const seen = new Set(earlier.flatMap((e) => (e.pHashFingerprint ?? "").split(",")));
+    const duplicateUrls = facts.filter((f) => f.sha256 && seen.has(f.sha256)).map((f) => f.url);
+
+    const previousMilestone = await prisma.milestone.findFirst({
+      where: { challengeId: data.challengeId, orderIndex: { lt: milestone.orderIndex } },
+      orderBy: { orderIndex: "desc" },
+    });
+    const windowStart = previousMilestone?.deadline ?? milestone.challenge.startsAt ?? null;
+    const checks = summarizeProofChecks(facts, duplicateUrls, { from: windowStart, to: new Date() });
+
+    await prisma.submission.update({
+      where: { id: submission.id },
+      data: { pHashFingerprint: hashes.join(",") || null },
+    });
+
+    const rawAi = await verifyMilestoneProof(
       data.proofUrls,
       milestone.description,
       milestone.challenge.goalType,
       milestone.targetValue ?? undefined,
       milestone.targetUnit ?? undefined
     );
+    const aiResult = {
+      ...rawAi,
+      confidence: Math.min(rawAi.confidence, checks.confidenceCap),
+      flags: [...rawAi.flags, ...checks.flags],
+      analysis: [rawAi.analysis, ...checks.notes].join(" "),
+    };
 
     let newStatus: string;
     let votingDeadline: Date | undefined;
@@ -135,7 +170,7 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
 
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },
-    include: { milestone: true },
+    include: { milestone: true, participant: true },
   });
 
   if (!submission) throw new Error("Submission not found");
@@ -183,13 +218,24 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
   const totalVotes = updated.communityApprove + updated.communityReject;
   const approveRatio = updated.communityApprove / Math.max(totalVotes, 1);
 
+  // Small challenges may have fewer than 3 other active people, so the quorum
+  // shrinks to however many can vote. Otherwise the check-in would never resolve.
+  const eligibleVoters = await prisma.participant.count({
+    where: {
+      challengeId: submission.challengeId,
+      status: "ACTIVE",
+      id: { not: submission.participantId },
+    },
+  });
+  const quorum = Math.max(1, Math.min(3, eligibleVoters));
+
   let finalStatus = updated.status;
-  if (totalVotes >= 3) {
+  if (totalVotes >= quorum) {
     if (approveRatio >= 0.6) {
       finalStatus = "APPROVED";
     } else if (approveRatio <= 0.4) {
       finalStatus = "REJECTED";
-    } else if (totalVotes >= 5) {
+    } else if (totalVotes >= Math.max(quorum, 5) || totalVotes >= eligibleVoters) {
       finalStatus = "DISPUTE";
     }
   }
@@ -205,14 +251,20 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
         where: { id: submission.milestoneId },
         data: { completedCount: { increment: 1 } },
       });
+      // XP goes to the person whose check-in was approved, not the voter.
+      await prisma.participant.update({
+        where: { id: submission.participantId },
+        data: { lastSubmissionAt: new Date(), xpEarned: { increment: 100 } },
+      });
       await prisma.user.update({
-        where: { id: user.id },
+        where: { id: submission.participant.userId },
         data: { xp: { increment: 100 } },
       });
     }
   }
 
   revalidatePath(`/challenges/${submission.challengeId}`);
+  revalidatePath("/dashboard");
   return { success: true, newStatus: finalStatus };
 }
 

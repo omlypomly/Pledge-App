@@ -35,7 +35,7 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
 
   return (
     <Link href={`/challenges/${challenge.id}`}>
-      <Card className="border-white/10 bg-white/5 hover:border-[#91C687]/30 hover:bg-white/8 transition-all cursor-pointer group overflow-hidden">
+      <Card className="border-stroke-2 bg-surface hover:border-brand hover:bg-surface-hover transition-all cursor-pointer group overflow-hidden">
         {challenge.coverImageUrl && (
           <div
             className="h-28 bg-cover bg-center opacity-40"
@@ -45,10 +45,10 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
         <CardContent className={`p-4 ${challenge.coverImageUrl ? "" : "pt-4"}`}>
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-white truncate group-hover:text-[#91C687] transition-colors">
+              <h3 className="font-bold text-fg-1 truncate group-hover:text-brand-fg transition-colors">
                 {challenge.name}
               </h3>
-              <p className="text-xs text-white/40 mt-0.5">
+              <p className="text-xs text-fg-3 mt-0.5">
                 by {challenge.creator.displayName || "Unknown"}
               </p>
             </div>
@@ -71,7 +71,7 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
           {/* Progress */}
           {challenge.status === "ACTIVE" && totalMilestones > 0 && (
             <div className="mb-3">
-              <div className="flex justify-between text-xs text-white/40 mb-1">
+              <div className="flex justify-between text-xs text-fg-3 mb-1">
                 <span>Milestones</span>
                 <span>{completedMilestones}/{totalMilestones}</span>
               </div>
@@ -80,10 +80,10 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
           )}
 
           {/* Stats row */}
-          <div className="flex items-center gap-3 text-xs text-white/50">
+          <div className="flex items-center gap-3 text-xs text-fg-3">
             <div className="flex items-center gap-1">
-              <Trophy className="w-3 h-3 text-yellow-400" />
-              <span className="font-semibold text-yellow-400">{formatCurrency(challenge.prizePool)}</span>
+              <Trophy className="w-3 h-3 text-warning" />
+              <span className="font-semibold text-warning">{formatCurrency(challenge.prizePool)}</span>
             </div>
             <div className="flex items-center gap-1">
               <Users className="w-3 h-3" />
@@ -91,8 +91,8 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
             </div>
             {nextDeadline && (
               <div className="flex items-center gap-1 ml-auto">
-                <Clock className="w-3 h-3 text-[#91C687]" />
-                <span className="text-[#91C687]">{formatRelativeTime(nextDeadline.deadline)}</span>
+                <Clock className="w-3 h-3 text-brand-fg" />
+                <span className="text-brand-fg">{formatRelativeTime(nextDeadline.deadline)}</span>
               </div>
             )}
             {challenge.endsAt && challenge.status === "ACTIVE" && !nextDeadline && (
@@ -108,17 +108,17 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
               {challenge.participants.slice(0, 5).map((p, i) => (
                 <div
                   key={i}
-                  className={`w-6 h-6 rounded-full border-2 border-gray-900 flex items-center justify-center text-xs font-bold ${
-                    p.status === "ACTIVE" ? "bg-[#91C687]" :
-                    p.status === "ELIMINATED" ? "bg-red-600" :
-                    "bg-gray-700"
+                  className={`w-6 h-6 rounded-full border-2 border-stroke-1 flex items-center justify-center text-xs font-semibold ${
+                    p.status === "ACTIVE" ? "bg-brand" :
+                    p.status === "ELIMINATED" ? "bg-danger" :
+                    "bg-surface-3"
                   }`}
                 >
                   {p.status === "ACTIVE" ? "●" : "✕"}
                 </div>
               ))}
             </div>
-            <ArrowRight className="w-4 h-4 text-white/30 group-hover:text-[#91C687] group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="w-4 h-4 text-fg-3 group-hover:text-brand-fg transition-all" />
           </div>
         </CardContent>
       </Card>
