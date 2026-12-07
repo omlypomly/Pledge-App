@@ -3,6 +3,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { validateBio, validateDisplayName, validateOnboarding, validateUsername } from "@/lib/validation/profile";
 
 export async function syncUser() {
   const { userId: clerkId } = await auth();
@@ -19,9 +20,9 @@ export async function syncUser() {
 
   const user = await prisma.user.upsert({
     where: { clerkId },
+    // Keep the name the person chose during onboarding; only fill it in on first sign-in.
     update: {
       email,
-      displayName,
       avatarUrl: clerkUser.imageUrl,
       lastActiveAt: new Date(),
     },
@@ -71,6 +72,14 @@ export async function updateProfile(data: {
 
   const user = await prisma.user.findUnique({ where: { clerkId } });
   if (!user) throw new Error("User not found");
+
+  const problem =
+    (data.displayName !== undefined && validateDisplayName(data.displayName)) ||
+    (data.username !== undefined && data.username !== "" && validateUsername(data.username)) ||
+    (data.bio !== undefined && validateBio(data.bio));
+  if (problem) throw new Error(problem);
+  if (data.username) data.username = data.username.trim().toLowerCase();
+  if (data.displayName) data.displayName = data.displayName.trim();
 
   if (data.username) {
     const existing = await prisma.user.findFirst({
@@ -161,4 +170,34 @@ export async function markNotificationsRead() {
   });
 
   revalidatePath("/dashboard");
+}
+
+/** Saves the onboarding answers. Returns field errors instead of throwing so the form can show them. */
+export async function completeOnboarding(input: {
+  displayName: string;
+  username: string;
+  isAdult: boolean;
+  acceptsTerms: boolean;
+}) {
+  const user = await syncUser();
+  if (!user) return { ok: false as const, errors: { form: "Sign in to continue." } };
+
+  const errors = validateOnboarding(input);
+  if (Object.keys(errors).length) return { ok: false as const, errors };
+
+  const username = input.username.trim().toLowerCase();
+  const taken = await prisma.user.findFirst({ where: { username, id: { not: user.id } } });
+  if (taken) return { ok: false as const, errors: { username: "That username is taken. Try another." } };
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      displayName: input.displayName.trim(),
+      username,
+      ageVerified: true,
+      tosAccepted: true,
+    },
+  });
+  revalidatePath("/dashboard");
+  return { ok: true as const };
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getChallengeById, startChallenge } from "@/lib/actions/challenges";
 import { StakeBanner } from "@/components/challenges/StakeBanner";
+import { requireOnboardedUser } from "@/lib/onboarding";
 import VotingCard from "@/components/challenges/VotingCard";
 import { getSubmissionsForVoting } from "@/lib/actions/submissions";
 import { prisma } from "@/lib/prisma";
@@ -96,7 +97,7 @@ export default async function ChallengePage({
   const { userId: clerkId } = await auth();
   if (!clerkId) redirect("/sign-in");
 
-  const dbUser = await prisma.user.findUnique({ where: { clerkId } });
+  const dbUser = await requireOnboardedUser(`/challenges/${id}`);
   const challenge = await getChallengeById(id);
 
   if (!challenge) notFound();

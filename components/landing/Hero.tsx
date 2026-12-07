@@ -92,26 +92,25 @@ function ChallengePreview() {
   );
 }
 
-export function Hero() {
+export function Hero({ startHref }: { startHref: string }) {
   return (
     <section className="border-b border-stroke-2 bg-surface">
       <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
         <div>
-          <h1 className="font-display text-title-1 font-bold tracking-tight sm:text-large-title">
-            Put money behind{" "}
+          <h1 className="font-display text-large-title font-bold tracking-tight sm:text-display">
+            Bet on{" "}
             <span className="relative inline-block text-brand-fg">
-              your goals
+              yourself
               <Squiggle />
             </span>
           </h1>
           <p className="mt-5 max-w-xl text-body-lg text-fg-2">
-            Start a challenge with friends and everyone puts in a stake. Check in at
-            each milestone to stay in. When the challenge ends, the people who
-            finished split the pool.
+            Put money on your goal and bring your friends. Hit every milestone and you
+            split the pool. Quit, and your stake goes to the people who didn&apos;t.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/challenges/create">Start a challenge</Link>
+              <Link href={startHref}>Start a challenge</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <a href="#how-it-works">See how it works</a>

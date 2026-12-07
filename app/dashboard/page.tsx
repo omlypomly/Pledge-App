@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   getUserChallenges,
 } from "@/lib/actions/challenges";
-import { syncUser } from "@/lib/actions/users";
+import { requireOnboardedUser } from "@/lib/onboarding";
 import { getSubmissionsForVoting } from "@/lib/actions/submissions";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,8 +51,7 @@ export default async function DashboardPage() {
   const { userId: clerkId } = await auth();
   if (!clerkId) redirect("/sign-in");
 
-  const user = await syncUser();
-  if (!user) redirect("/sign-in");
+  const user = await requireOnboardedUser();
 
   const [challenges, notifications] = await Promise.all([
     getUserChallenges(),
