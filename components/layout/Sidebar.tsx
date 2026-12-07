@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useUser, UserButton } from "@clerk/nextjs";
+import { useUser, UserButton, SignOutButton } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { levelFromXp, xpForLevel } from "@/lib/utils";
 import {
@@ -392,15 +392,17 @@ export function Sidebar({
   // Filter items
   const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
-  // Close mobile sidebar on navigation
-  useEffect(() => {
+  // Close the mobile sidebar after navigating to another page.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   /* ───────────────────────
      INNER SIDEBAR CONTENT
   ─────────────────────── */
-  function SidebarContent({ isDrawer = false }: { isDrawer?: boolean }) {
+  function renderContent(isDrawer: boolean) {
     const effectiveCollapsed = isDrawer ? false : collapsed;
 
     return (
@@ -530,13 +532,15 @@ export function Sidebar({
           )}
 
           {!effectiveCollapsed && (
-            <button
-              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg text-fg-disabled hover:text-fg-2 hover:bg-surface-hover transition-colors"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
+            <SignOutButton>
+              <button
+                className="shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-fg-3 hover:text-fg-1 hover:bg-surface-hover transition-colors"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </SignOutButton>
           )}
         </div>
       </aside>
@@ -547,7 +551,7 @@ export function Sidebar({
     <>
       {/* Desktop sidebar — always visible on lg+ */}
       <div className="hidden lg:flex h-screen sticky top-0 z-40">
-        <SidebarContent />
+        {renderContent(false)}
       </div>
 
       {/* Mobile toggle button — shown below lg */}
@@ -561,7 +565,7 @@ export function Sidebar({
 
       {/* Mobile overlay drawer */}
       <MobileOverlay isOpen={mobileOpen} onClose={() => setMobileOpen(false)}>
-        <SidebarContent isDrawer={true} />
+        {renderContent(true)}
       </MobileOverlay>
     </>
   );

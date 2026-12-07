@@ -98,7 +98,7 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
 
         {/* Notes */}
         {submission.notes && (
-          <p className="text-sm text-fg-2 italic">"{submission.notes}"</p>
+          <p className="text-sm text-fg-2 italic">&ldquo;{submission.notes}&rdquo;</p>
         )}
 
         {/* AI Analysis */}

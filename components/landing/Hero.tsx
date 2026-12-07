@@ -38,7 +38,7 @@ function ExampleReview() {
           <div className="h-full w-[91%] rounded-full bg-brand" />
         </div>
         <p className="mt-2 text-caption text-fg-3">
-          Scores above 85% are approved automatically. Lower scores go to a group vote.
+          Scores of 80% or higher are approved automatically. Lower scores go to a group vote.
         </p>
       </div>
     </div>

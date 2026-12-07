@@ -5,7 +5,7 @@ import { SectionHeading } from "./SectionHeading";
 
 const included = [
   "Unlimited challenges",
-  "Up to 10 people in each challenge",
+  "You choose how many people can join",
   "AI review, group votes and dispute review",
   "Group chat for each challenge",
 ];
