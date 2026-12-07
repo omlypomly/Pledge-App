@@ -45,7 +45,7 @@ export default async function DisputesPage() {
         <div className="flex items-center gap-3 mb-8">
           <AlertTriangle className="w-7 h-7 text-danger" />
           <div>
-            <h1 className="text-3xl font-semibold text-fg-1">Dispute Resolution</h1>
+            <h1 className="text-3xl font-bold text-fg-1">Dispute Resolution</h1>
             <p className="text-fg-3 text-sm">{disputes.length} open disputes requiring review</p>
           </div>
         </div>

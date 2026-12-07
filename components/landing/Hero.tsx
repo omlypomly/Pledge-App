@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { CheckCircle2, PartyPopper, ShieldCheck, Sparkles } from "lucide-react";
+import { CalendarClock, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const checks = [
-  "Photo metadata matches the check-in date",
-  "No duplicate of an earlier submission",
-  "Progress is consistent with earlier check-ins",
+type Status = "Checked in" | "Due Friday" | "Out";
+
+const people: { name: string; avatar: string; status: Status }[] = [
+  { name: "Sam", avatar: "bg-brand text-on-brand", status: "Checked in" },
+  { name: "Ana", avatar: "bg-sky text-canvas", status: "Checked in" },
+  { name: "Kai", avatar: "bg-marigold text-canvas", status: "Due Friday" },
+  { name: "Jo", avatar: "bg-peach text-canvas", status: "Out" },
 ];
 
-const friends = [
-  { initial: "S", className: "bg-brand text-on-brand" },
-  { initial: "A", className: "bg-sky text-canvas" },
-  { initial: "K", className: "bg-marigold text-canvas" },
-  { initial: "J", className: "bg-peach text-canvas" },
-];
+const statusStyle: Record<Status, string> = {
+  "Checked in": "bg-success-subtle text-success",
+  "Due Friday": "bg-warning-subtle text-warning",
+  Out: "bg-surface-3 text-fg-3",
+};
 
 function Squiggle() {
   return (
@@ -34,87 +36,68 @@ function Squiggle() {
   );
 }
 
-function ExampleReview() {
+/** A static picture of a challenge page, so visitors see what they'd actually use. */
+function ChallengePreview() {
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      {/* Card stacked behind for depth */}
-      <div className="absolute inset-0 translate-x-3 translate-y-3 rotate-3 rounded-2xl bg-teal-subtle" />
+    <figure className="relative mx-auto w-full max-w-md">
+      <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rotate-2 rounded-2xl bg-teal-subtle" />
 
-      <div className="relative -rotate-1 rounded-2xl border border-stroke-2 bg-surface shadow-28 animate-bob">
-        <div className="flex items-center justify-between border-b border-stroke-2 px-5 py-4">
+      <div className="relative rounded-2xl border border-stroke-2 bg-surface shadow-28">
+        <div className="flex items-start justify-between gap-4 border-b border-stroke-2 p-5">
           <div>
-            <p className="text-caption text-fg-3">Example check-in</p>
-            <p className="text-body font-semibold">Run a 10K: week 6 milestone</p>
+            <p className="text-caption font-semibold text-fg-3">Example challenge</p>
+            <p className="mt-0.5 text-body-lg font-bold">Run a 10K by March</p>
+            <p className="text-body text-fg-3">Milestone 2 of 4 · $50 each</p>
           </div>
-          <span className="inline-flex h-7 items-center gap-1 rounded-full bg-success-subtle px-2.5 text-caption font-semibold text-success">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Approved
-          </span>
+          <div className="text-right">
+            <p className="font-display text-title-3 font-bold">$200</p>
+            <p className="text-caption text-fg-3">in the pool</p>
+          </div>
         </div>
-        <ul className="space-y-3 px-5 py-4">
-          {checks.map((check) => (
-            <li key={check} className="flex items-start gap-2 text-body text-fg-2">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-              {check}
+
+        <ul className="divide-y divide-stroke-2 px-5">
+          {people.map((p) => (
+            <li key={p.name} className="flex items-center gap-3 py-3">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body font-bold ${p.avatar}`}>
+                {p.name[0]}
+              </span>
+              <span className={`flex-1 text-body font-semibold ${p.status === "Out" ? "text-fg-3 line-through" : ""}`}>
+                {p.name}
+              </span>
+              <span className={`rounded-full px-2.5 py-0.5 text-caption font-semibold ${statusStyle[p.status]}`}>
+                {p.status}
+              </span>
             </li>
           ))}
         </ul>
-        <div className="border-t border-stroke-2 px-5 py-4">
-          <div className="mb-2 flex items-center justify-between text-body">
-            <span className="text-fg-2">AI confidence</span>
-            <span className="font-semibold">91%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-surface-3">
-            <div className="h-full w-[91%] rounded-full bg-brand" />
-          </div>
-          <p className="mt-2 text-caption text-fg-3">
-            Scores of 80% or higher are approved automatically. Lower scores go to a group vote.
-          </p>
-        </div>
-      </div>
 
-      {/* Floating chips */}
-      <div className="absolute -right-6 -top-10 rotate-6 rounded-full bg-marigold px-3 py-1.5 text-body font-semibold text-canvas shadow-16 animate-pop-in [animation-delay:300ms]">
-        <span className="inline-flex items-center gap-1.5">
-          <PartyPopper className="h-4 w-4" />
-          +$240 payout
-        </span>
-      </div>
-      <div className="absolute -bottom-6 -left-4 flex items-center gap-2 rounded-full border border-stroke-2 bg-surface px-3 py-1.5 shadow-16 animate-pop-in [animation-delay:500ms]">
-        <div className="flex -space-x-2">
-          {friends.map((f) => (
-            <span
-              key={f.initial}
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-caption font-semibold ring-2 ring-surface ${f.className}`}
-            >
-              {f.initial}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-stroke-2 bg-surface-2 p-5">
+          <div className="flex items-center gap-2 whitespace-nowrap text-body">
+            <CalendarClock className="h-4 w-4 text-warning" />
+            <span>
+              <span className="font-bold">Run 5K</span>
+              <span className="text-fg-3"> · due Friday</span>
             </span>
-          ))}
+          </div>
+          <span className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-3 text-body font-semibold text-on-brand">
+            <Upload className="h-4 w-4" />
+            Submit proof
+          </span>
         </div>
-        <span className="text-caption font-semibold">4 friends are in</span>
       </div>
-    </div>
+      <figcaption className="sr-only">
+        An example challenge with four people. Two have checked in, one is due Friday, and one is out.
+      </figcaption>
+    </figure>
   );
 }
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-stroke-2 bg-surface">
-      {/* Soft colour dots */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span className="absolute left-[8%] top-16 h-3 w-3 rounded-full bg-marigold" />
-        <span className="absolute left-[46%] top-24 h-2 w-2 rounded-full bg-sky" />
-        <span className="absolute bottom-20 left-[38%] h-4 w-4 rounded-full bg-peach/70" />
-        <span className="absolute right-[6%] bottom-16 h-2.5 w-2.5 rounded-full bg-teal" />
-      </div>
-
-      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
-        <div className="animate-pop-in">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-subtle px-3 py-1 text-caption font-semibold text-marigold">
-            <Sparkles className="h-3.5 w-3.5" />
-            Goals are easier with friends
-          </span>
-          <h1 className="mt-5 font-display text-title-1 font-semibold sm:text-large-title">
+    <section className="border-b border-stroke-2 bg-surface">
+      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+        <div>
+          <h1 className="font-display text-title-1 font-bold tracking-tight sm:text-large-title">
             Put money behind{" "}
             <span className="relative inline-block text-brand-fg">
               your goals
@@ -135,7 +118,7 @@ export function Hero() {
             </Button>
           </div>
         </div>
-        <ExampleReview />
+        <ChallengePreview />
       </div>
     </section>
   );

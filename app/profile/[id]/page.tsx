@@ -54,7 +54,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
         <div className="mt-14 mb-6 flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-semibold text-fg-1">{user.displayName || "Anonymous"}</h1>
+            <h1 className="text-3xl font-bold text-fg-1">{user.displayName || "Anonymous"}</h1>
             {user.username && <p className="text-fg-3 mt-0.5">@{user.username}</p>}
             {user.bio && <p className="text-fg-2 mt-2 max-w-md">{user.bio}</p>}
           </div>

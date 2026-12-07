@@ -1,6 +1,17 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { nanoid } from "nanoid";
+
+// Teach tailwind-merge about the custom type ramp and shadows in globals.css,
+// so a size like text-body isn't mistaken for a colour like text-on-brand.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["caption", "body", "body-lg", "subtitle", "title-3", "title-2", "title-1", "large-title", "display"],
+      shadow: ["2", "4", "8", "16", "28", "64"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

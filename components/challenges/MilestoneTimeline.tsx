@@ -83,7 +83,7 @@ export default function MilestoneTimeline({
                         {config.label}
                       </Badge>
                     </div>
-                    <h3 className="font-semibold text-fg-1">{milestone.title}</h3>
+                    <h3 className="font-bold text-fg-1">{milestone.title}</h3>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div className={`text-xs ${isPast && milestone.status === "PENDING" ? "text-danger" : "text-fg-3"}`}>

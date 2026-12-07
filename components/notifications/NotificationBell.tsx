@@ -78,7 +78,7 @@ export default function NotificationBell() {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-12 z-50 w-80 rounded-lg border border-stroke-2 bg-surface shadow-28 overflow-hidden">
             <div className="p-4 border-b border-stroke-2">
-              <h3 className="font-semibold text-fg-1">Notifications</h3>
+              <h3 className="font-bold text-fg-1">Notifications</h3>
             </div>
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (

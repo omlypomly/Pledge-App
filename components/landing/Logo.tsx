@@ -7,7 +7,7 @@ export function Logo() {
       <span className="wiggle-target flex h-8 w-8 items-center justify-center rounded-full bg-brand text-on-brand">
         <Trophy className="h-4 w-4" />
       </span>
-      <span className="text-body-lg font-semibold text-fg-1">Pledge</span>
+      <span className="text-body-lg font-bold text-fg-1">Pledge</span>
     </Link>
   );
 }

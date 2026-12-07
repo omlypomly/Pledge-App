@@ -5,7 +5,7 @@ export default function SignUpPage() {
     <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-semibold text-fg-1">Pledge.</h1>
+          <h1 className="text-3xl font-bold text-fg-1">Pledge.</h1>
           <p className="text-fg-3 mt-2">Create your account and start winning</p>
         </div>
         <SignUp

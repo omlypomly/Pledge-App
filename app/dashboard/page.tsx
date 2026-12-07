@@ -139,7 +139,7 @@ export default async function DashboardPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-semibold text-fg-1">
+            <h1 className="text-3xl font-bold text-fg-1">
               {getGreeting(displayName)}
             </h1>
             <p className="text-fg-3 mt-1">
@@ -189,7 +189,7 @@ export default async function DashboardPage() {
             {/* My Active Challenges */}
             <section>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold text-fg-1">
+                <h2 className="text-xl font-bold text-fg-1">
                   My Active Challenges
                 </h2>
                 <Button variant="ghost" size="sm" asChild>
@@ -262,7 +262,7 @@ export default async function DashboardPage() {
                           <div className="flex items-start justify-between gap-4 mb-4">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-semibold text-fg-1 truncate">
+                                <h3 className="font-bold text-fg-1 truncate">
                                   {challenge.name}
                                 </h3>
                                 <Badge
@@ -334,7 +334,7 @@ export default async function DashboardPage() {
             {/* Upcoming Milestones */}
             {upcomingMilestones.length > 0 && (
               <section>
-                <h2 className="text-xl font-semibold text-fg-1 mb-4">
+                <h2 className="text-xl font-bold text-fg-1 mb-4">
                   Upcoming Milestones
                 </h2>
                 <div className="space-y-3">
@@ -551,7 +551,7 @@ export default async function DashboardPage() {
             {/* Quick Actions */}
             <Card className="border-stroke-2 bg-brand-subtle">
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-fg-1">
+                <h3 className="text-sm font-bold text-fg-1">
                   Quick Actions
                 </h3>
                 <Button className="w-full" asChild>

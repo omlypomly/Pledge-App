@@ -262,7 +262,7 @@ export default function SubmitProofPage() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-semibold text-fg-1 mb-2">
+            <h2 className="text-2xl font-bold text-fg-1 mb-2">
               {isApproved ? "Proof Approved!" : "Submission Received"}
             </h2>
             <p className="text-fg-2 text-sm">
@@ -351,7 +351,7 @@ export default function SubmitProofPage() {
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-semibold text-fg-1">Submit Proof</h1>
+          <h1 className="text-2xl font-bold text-fg-1">Submit Proof</h1>
           <p className="text-fg-3 text-sm mt-1">
             Upload evidence for your milestone completion
           </p>
@@ -390,7 +390,7 @@ export default function SubmitProofPage() {
                       {milestone.status}
                     </Badge>
                   </div>
-                  <h2 className="text-lg font-semibold text-fg-1 mb-1">
+                  <h2 className="text-lg font-bold text-fg-1 mb-1">
                     {milestone.title}
                   </h2>
                   <p className="text-sm text-fg-2 leading-relaxed">

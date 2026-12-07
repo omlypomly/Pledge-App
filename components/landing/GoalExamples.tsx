@@ -31,7 +31,7 @@ export function GoalExamples() {
                 <goal.icon className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-body font-semibold">{goal.title}</p>
+                <p className="text-body font-bold">{goal.title}</p>
                 <p className="text-body text-fg-3">{goal.example}</p>
               </div>
             </li>

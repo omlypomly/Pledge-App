@@ -39,7 +39,7 @@ export function Verification() {
             <span className={`wiggle-target flex h-11 w-11 items-center justify-center rounded-full ${layer.accent}`}>
               <layer.icon className="h-5 w-5" />
             </span>
-            <h3 className="mt-4 text-body-lg font-semibold">{layer.title}</h3>
+            <h3 className="mt-4 text-body-lg font-bold">{layer.title}</h3>
             <p className="mt-1 text-body text-fg-2">{layer.description}</p>
           </div>
         ))}

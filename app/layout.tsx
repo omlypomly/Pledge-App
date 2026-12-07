@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { themeScript } from "@/components/theme/theme-script";
 
 export const metadata: Metadata = {
   title: "Pledge. — Accountability Challenges with Real Stakes",
@@ -24,21 +25,30 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#91c687",
-          colorBackground: "#292929",
-          colorInputBackground: "#1f1f1f",
+          colorPrimary: "var(--brand)",
+          colorPrimaryForeground: "var(--on-brand)",
+          colorBackground: "var(--surface)",
+          colorInput: "var(--surface)",
+          colorInputForeground: "var(--fg-1)",
+          colorForeground: "var(--fg-1)",
+          colorMutedForeground: "var(--fg-3)",
+          colorNeutral: "var(--fg-1)",
+          colorBorder: "var(--stroke-1)",
           borderRadius: "8px",
           fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
         },
       }}
     >
-      <html lang="en" className="dark">
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        </head>
         <body
           className="antialiased bg-canvas text-fg-1"
         >
           {children}
           <Toaster
-            theme="dark"
+            theme="system"
             position="top-right"
             toastOptions={{
               style: {

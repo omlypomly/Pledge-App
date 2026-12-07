@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUser, UserButton, SignOutButton } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { levelFromXp, xpForLevel } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -530,6 +531,8 @@ export function Sidebar({
               )}
             </div>
           )}
+
+          {!effectiveCollapsed && <ThemeToggle className="h-8 w-8 shrink-0" />}
 
           {!effectiveCollapsed && (
             <SignOutButton>

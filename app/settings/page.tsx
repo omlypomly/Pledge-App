@@ -37,7 +37,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-canvas py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-semibold text-fg-1 mb-8">Settings</h1>
+        <h1 className="text-3xl font-bold text-fg-1 mb-8">Settings</h1>
 
         <div className="space-y-6">
           {/* Profile Settings */}

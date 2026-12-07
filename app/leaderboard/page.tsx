@@ -27,7 +27,7 @@ export default async function LeaderboardPage() {
             <Trophy className="w-4 h-4" />
             Global Rankings
           </div>
-          <h1 className="text-4xl font-semibold text-fg-1 mb-2">Leaderboard</h1>
+          <h1 className="text-4xl font-bold text-fg-1 mb-2">Leaderboard</h1>
           <p className="text-fg-2">Top challengers by XP and wins</p>
         </div>
 

@@ -45,7 +45,7 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
         <CardContent className={`p-4 ${challenge.coverImageUrl ? "" : "pt-4"}`}>
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-fg-1 truncate group-hover:text-brand-fg transition-colors">
+              <h3 className="font-bold text-fg-1 truncate group-hover:text-brand-fg transition-colors">
                 {challenge.name}
               </h3>
               <p className="text-xs text-fg-3 mt-0.5">

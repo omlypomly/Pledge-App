@@ -165,7 +165,7 @@ export default async function ChallengePage({
                     </Badge>
                   )}
                 </div>
-                <h1 className="text-2xl sm:text-4xl font-semibold text-fg-1 drop-shadow-lg">
+                <h1 className="text-2xl sm:text-4xl font-bold text-fg-1 drop-shadow-lg">
                   {challenge.name}
                 </h1>
               </div>
@@ -438,7 +438,7 @@ export default async function ChallengePage({
                                     <span className="text-xs font-semibold text-fg-3">
                                       #{idx + 1}
                                     </span>
-                                    <h3 className="font-semibold text-fg-1 text-sm">
+                                    <h3 className="font-bold text-fg-1 text-sm">
                                       {milestone.title}
                                     </h3>
                                     {isCurrentMilestone && (

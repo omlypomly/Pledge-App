@@ -54,7 +54,7 @@ export function HowItWorks() {
             <span className={`wiggle-target relative flex h-11 w-11 items-center justify-center rounded-full ${accents[step.accent]}`}>
               <step.icon className="h-5 w-5" />
             </span>
-            <h3 className="relative mt-4 text-body-lg font-semibold">{step.title}</h3>
+            <h3 className="relative mt-4 text-body-lg font-bold">{step.title}</h3>
             <p className="relative mt-1 text-body text-fg-2">{step.description}</p>
           </li>
         ))}

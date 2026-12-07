@@ -150,7 +150,7 @@ export default function CreateChallengePage() {
               <Trophy className="w-4 h-4" />
               New Challenge
             </div>
-            <h1 className="text-4xl font-semibold text-fg-1 mb-2">Create a Challenge</h1>
+            <h1 className="text-4xl font-bold text-fg-1 mb-2">Create a Challenge</h1>
             <p className="text-fg-2">Set up your accountability challenge in a few steps</p>
           </div>
         )}
@@ -380,7 +380,7 @@ export default function CreateChallengePage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="bg-surface-2 p-4 rounded-lg border border-brand">
-                    <h3 className="text-xl font-semibold text-fg-1 mb-1">{form.name}</h3>
+                    <h3 className="text-xl font-bold text-fg-1 mb-1">{form.name}</h3>
                     <p className="text-fg-2 text-sm">{form.description}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
@@ -491,7 +491,7 @@ export default function CreateChallengePage() {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <h1 className="text-4xl font-semibold text-fg-1">{"You\'re All Set!"}</h1>
+                  <h1 className="text-4xl font-bold text-fg-1">{"You\'re All Set!"}</h1>
                   <p className="text-xl text-brand-fg font-medium">Get to achieving your goals.</p>
                   <p className="text-fg-2 max-w-sm mx-auto leading-relaxed">
                     {form.name ? form.name + " is live. Stay consistent, hit your milestones, and take home the prize." : "Your challenge is live. Stay consistent, hit your milestones, and take home the prize."}

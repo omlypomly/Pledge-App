@@ -2,12 +2,12 @@ export default function TermsPage() {
   return (
     <div className="min-h-screen bg-canvas py-16 px-4">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-semibold text-fg-1 mb-2">Terms of Service</h1>
+        <h1 className="text-4xl font-bold text-fg-1 mb-2">Terms of Service</h1>
         <p className="text-fg-3 mb-10">Last updated: January 1, 2025</p>
 
         <div className="max-w-none space-y-8">
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">1. Overview</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">1. Overview</h2>
             <p className="text-fg-2">
               Pledge. is a skill-based accountability platform, not a gambling service.
               Participants stake money at the start of a challenge and can recover their
@@ -18,7 +18,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">2. Eligibility</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">2. Eligibility</h2>
             <ul className="text-fg-2 space-y-2 list-disc list-inside">
               <li>You must be at least 18 years of age.</li>
               <li>You must reside in a jurisdiction where skill-based accountability platforms are permitted.</li>
@@ -28,7 +28,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">3. Challenges & Stakes</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">3. Challenges & Stakes</h2>
             <p className="text-fg-2">
               Stakes are held in escrow via Stripe Connect and are only released upon
               challenge completion or verified elimination. Eliminated participants
@@ -38,7 +38,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">4. Verification & Disputes</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">4. Verification & Disputes</h2>
             <p className="text-fg-2">
               Proof submissions are reviewed by an AI system followed by community vote.
               Disputes escalate to our moderation team. We reserve the right to make
@@ -47,7 +47,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">5. Fraud Prevention</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">5. Fraud Prevention</h2>
             <p className="text-fg-2">
               We employ image hashing, metadata validation, and behavioral analysis to
               detect fraudulent submissions. Confirmed fraud results in immediate
@@ -56,7 +56,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">6. Canadian Users (PIPEDA)</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">6. Canadian Users (PIPEDA)</h2>
             <p className="text-fg-2">
               Users in Canada are protected under PIPEDA. Your personal information is
               collected for the purpose of account management and challenge operations
@@ -66,7 +66,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-fg-1 mb-3">7. Platform Fee</h2>
+            <h2 className="text-xl font-bold text-fg-1 mb-3">7. Platform Fee</h2>
             <p className="text-fg-2">
               Pledge. collects a 10% administrative fee from the total prize pool at
               challenge completion. This fee covers payment processing, AI verification,

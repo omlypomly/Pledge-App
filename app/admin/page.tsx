@@ -81,7 +81,7 @@ export default async function AdminPage() {
         <div className="flex items-center gap-3 mb-8">
           <Shield className="w-8 h-8 text-brand-fg" />
           <div>
-            <h1 className="text-3xl font-semibold text-fg-1">Admin Dashboard</h1>
+            <h1 className="text-3xl font-bold text-fg-1">Admin Dashboard</h1>
             <p className="text-fg-3 text-sm">Platform overview and management</p>
           </div>
         </div>

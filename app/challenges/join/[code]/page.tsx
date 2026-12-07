@@ -127,7 +127,7 @@ export default function JoinChallengePage() {
           <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
             <AlertTriangle className="w-12 h-12 text-danger" />
             <div>
-              <h2 className="text-lg font-semibold text-fg-1 mb-1">
+              <h2 className="text-lg font-bold text-fg-1 mb-1">
                 Challenge Not Found
               </h2>
               <p className="text-fg-3 text-sm">
@@ -152,7 +152,7 @@ export default function JoinChallengePage() {
             <Trophy className="w-4 h-4" />
             You&apos;ve been invited!
           </div>
-          <h1 className="text-3xl font-semibold text-fg-1">{challenge.name}</h1>
+          <h1 className="text-3xl font-bold text-fg-1">{challenge.name}</h1>
           <p className="text-fg-3 text-sm">
             Join the challenge and put your stake on the line
           </p>
