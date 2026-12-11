@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { validateChallenge } from "@/lib/validation/challenge";
 import { checkChallengeMakesSense } from "@/lib/ai/verification";
 import { generateInviteCode, generateInviteLink } from "@/lib/utils";
+import { getAppUrl } from "@/lib/app-url";
 import type { CreateChallengeInput } from "@/types";
 import { addMonths } from "date-fns";
 
@@ -35,7 +36,7 @@ export async function createChallenge(input: CreateChallengeInput) {
     }
 
   const inviteCode = generateInviteCode();
-  const inviteLink = generateInviteLink(inviteCode);
+  const inviteLink = generateInviteLink(await getAppUrl(), inviteCode);
 
   const challenge = await prisma.challenge.create({
     data: {
@@ -190,7 +191,7 @@ export async function getUserChallenges() {
         select: { displayName: true, avatarUrl: true },
       },
       participants: {
-        select: { userId: true, status: true },
+        select: { userId: true, status: true, depositedAt: true },
       },
       milestones: {
         select: { id: true, title: true, status: true, deadline: true },
