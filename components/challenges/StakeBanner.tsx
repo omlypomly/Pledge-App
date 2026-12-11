@@ -1,6 +1,7 @@
 import { CheckCircle2, CreditCard, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { startStakeCheckout } from "@/lib/actions/payments";
+import { isStripeConfigured } from "@/lib/app-url";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(amount);
@@ -32,6 +33,14 @@ export function StakeBanner({
     return (
       <Banner tone="info" icon={<Info className="h-5 w-5" />} title="Payment received">
         It can take a few seconds to show up here. Refresh the page if your stake still shows as unpaid.
+      </Banner>
+    );
+  }
+
+  if (!hasPaid && !isStripeConfigured()) {
+    return (
+      <Banner tone="info" icon={<Info className="h-5 w-5" />} title="Payments aren't switched on yet">
+        Stakes can be paid once this site is connected to Stripe. Your spot is saved in the meantime.
       </Banner>
     );
   }

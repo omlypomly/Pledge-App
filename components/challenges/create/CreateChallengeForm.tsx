@@ -4,8 +4,9 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { addMonths } from "date-fns";
-import { Check, ChevronLeft, ChevronRight, Copy, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InviteLink } from "@/components/challenges/InviteLink";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createChallenge } from "@/lib/actions/challenges";
@@ -380,16 +381,6 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
 }
 
 function Created({ id, inviteLink, name, stake }: { id: string; inviteLink: string; name: string; stake: number }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(inviteLink);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy. Select the link and copy it yourself.");
-    }
-  }
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand text-on-brand">
@@ -399,15 +390,11 @@ function Created({ id, inviteLink, name, stake }: { id: string; inviteLink: stri
       <p className="mt-2 text-body-lg text-fg-2">
         Send this link to the people you want in. It starts once at least two of you have paid the {money(stake)} stake.
       </p>
-      <div className="mt-6 flex gap-2 rounded-full border border-stroke-1 bg-surface p-1 pl-4">
-        <input readOnly value={inviteLink} aria-label="Invite link" className="min-w-0 flex-1 bg-transparent text-body outline-none" onFocus={(e) => e.target.select()} />
-        <Button type="button" size="sm" onClick={copy}>
-          {copied ? <Check /> : <Copy />}
-          {copied ? "Copied" : "Copy"}
-        </Button>
+      <div className="mt-6 text-left">
+        <InviteLink url={inviteLink} />
       </div>
       <Button asChild size="lg" className="mt-8">
-        <Link href={`/challenges/${id}`}>Go to the challenge and pay your stake</Link>
+        <Link href={`/challenges/${id}`}>Go to the challenge</Link>
       </Button>
     </div>
   );

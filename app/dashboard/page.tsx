@@ -5,6 +5,7 @@ import {
   getUserChallenges,
 } from "@/lib/actions/challenges";
 import { requireOnboardedUser } from "@/lib/onboarding";
+import { ChallengeList } from "@/components/challenges/ChallengeList";
 import { getSubmissionsForVoting } from "@/lib/actions/submissions";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,6 +65,7 @@ export default async function DashboardPage() {
   ]);
 
   const activeChallenges = challenges.filter((c) => c.status === "ACTIVE");
+  const startingChallenges = challenges.filter((c) => c.status === "DRAFT" || c.status === "PENDING");
   const winRate =
     user.challengesEntered > 0
       ? Math.round((user.challengesWon / user.challengesEntered) * 100)
@@ -188,7 +190,7 @@ export default async function DashboardPage() {
             <section>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-fg-1">
-                  My Active Challenges
+                  My challenges
                 </h2>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/challenges" className="text-brand-fg hover:text-brand-fg">
@@ -198,7 +200,14 @@ export default async function DashboardPage() {
                 </Button>
               </div>
 
-              {activeChallenges.length === 0 ? (
+              {startingChallenges.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-body font-bold text-fg-2">Getting started</h3>
+                  <ChallengeList challenges={startingChallenges} userId={user.id} />
+                </div>
+              )}
+
+              {activeChallenges.length === 0 && startingChallenges.length > 0 ? null : activeChallenges.length === 0 ? (
                 <Card className="border-dashed border-stroke-1 bg-transparent">
                   <CardContent className="flex flex-col items-center justify-center py-16 text-center gap-4">
                     <div className="w-16 h-16 rounded-lg bg-brand-subtle border border-stroke-2 flex items-center justify-center">
@@ -221,7 +230,7 @@ export default async function DashboardPage() {
                         </Link>
                       </Button>
                       <Button variant="outline" asChild>
-                        <Link href="/challenges">Browse Challenges</Link>
+                        <Link href="/challenges">My challenges</Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -539,7 +548,7 @@ export default async function DashboardPage() {
                 <Button variant="outline" className="w-full" asChild>
                   <Link href="/challenges">
                     <Trophy className="w-4 h-4" />
-                    Browse Challenges
+                    My challenges
                   </Link>
                 </Button>
                 <Button variant="outline" className="w-full" asChild>
