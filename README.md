@@ -117,4 +117,4 @@ Per winner = net pool ÷ number of winners
 
 1. Import the repository into Vercel.
 1. Add the environment variables from `.env.example`.
-1. Run `npx prisma db push` against the production database before the first deployment, and again after any schema change.
+1. Vercel runs `npm run vercel-build`, which syncs the database schema with `prisma db push` before building. Changes that would lose data stop the deploy instead of running.
