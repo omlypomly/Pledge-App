@@ -52,8 +52,8 @@ export function generateInviteCode(): string {
   return nanoid(8).toUpperCase();
 }
 
-export function generateInviteLink(code: string): string {
-  return `${process.env.NEXT_PUBLIC_APP_URL}/challenges/join/${code}`;
+export function generateInviteLink(appUrl: string, code: string): string {
+  return `${appUrl}/challenges/join/${code}`;
 }
 
 export function calculatePrizePool(

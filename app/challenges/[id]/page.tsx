@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { getChallengeById, startChallenge } from "@/lib/actions/challenges";
 import { StakeBanner } from "@/components/challenges/StakeBanner";
+import { InviteLink } from "@/components/challenges/InviteLink";
+import { getAppUrl } from "@/lib/app-url";
 import { requireOnboardedUser } from "@/lib/onboarding";
 import VotingCard from "@/components/challenges/VotingCard";
 import { getSubmissionsForVoting } from "@/lib/actions/submissions";
@@ -36,6 +38,7 @@ import {
   Target,
   TrendingUp,
   AlertCircle,
+  ChevronLeft,
 } from "lucide-react";
 import { differenceInDays, format, formatDistanceToNow } from "date-fns";
 
@@ -98,6 +101,7 @@ export default async function ChallengePage({
   if (!clerkId) redirect("/sign-in");
 
   const dbUser = await requireOnboardedUser(`/challenges/${id}`);
+  const appUrl = await getAppUrl();
   const challenge = await getChallengeById(id);
 
   if (!challenge) notFound();
@@ -164,6 +168,14 @@ export default async function ChallengePage({
             <div className="bg-surface-2 absolute inset-0" />
           )}
           <div className="bg-surface-2 absolute inset-0 via-transparent to-transparent" />
+        </div>
+
+        <div className="absolute left-0 right-0 top-0 p-4 sm:px-8">
+          <div className="max-w-7xl mx-auto">
+            <Link href="/challenges" className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-body font-semibold text-fg-2 hover:bg-surface-hover hover:text-fg-1">
+              <ChevronLeft className="h-4 w-4" /> My challenges
+            </Link>
+          </div>
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
@@ -234,6 +246,13 @@ export default async function ChallengePage({
               stakeParam={stakeParam}
             />
           </div>
+        )}
+        {myParticipant && (challenge.status === "DRAFT" || challenge.status === "PENDING") && (
+          <section className="mb-6 rounded-xl border border-stroke-2 bg-surface p-4">
+            <h2 className="text-body font-bold text-fg-1">Invite people</h2>
+            <p className="mb-3 text-body text-fg-2">Anyone with this link can join and pay the same stake.</p>
+            <InviteLink url={`${appUrl}/challenges/join/${challenge.inviteCode}`} />
+          </section>
         )}
         {votesNeeded.length > 0 && (
           <section id="votes" className="mb-8 scroll-mt-6">

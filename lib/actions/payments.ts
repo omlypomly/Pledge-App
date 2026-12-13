@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getAppUrl } from "@/lib/app-url";
 
 /**
  * Sends the current user to Stripe Checkout to pay their stake for a challenge.
@@ -29,7 +30,7 @@ export async function startStakeCheckout(challengeId: string) {
   if (!participant) throw new Error("Join the challenge before paying your stake");
   if (participant.depositedAt) redirect(`/challenges/${challengeId}`);
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = await getAppUrl();
   const metadata = {
     challengeId,
     userId: user.id,
