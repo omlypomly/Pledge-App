@@ -143,9 +143,9 @@
   --color-foreground: var(--fg-1);
   --color-ring: var(--stroke-accessible);
 
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
 
   /* Fluent 2 type ramp */
   --text-caption: 12px;
@@ -196,6 +196,7 @@ body {
   line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
 }
+@layer base { h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; } }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--stroke-1); border-radius: 3px; }
