@@ -1,8 +1,28 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { themeScript } from "@/components/theme/theme-script";
+
+// Headings get Bricolage Grotesque for its quirky, hand-set feel; body text
+// uses Instrument Sans, which stays readable at small sizes.
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const body = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Pledge. — Accountability Challenges with Real Stakes",
@@ -35,11 +55,15 @@ export default function RootLayout({
           colorNeutral: "var(--fg-1)",
           colorBorder: "var(--stroke-1)",
           borderRadius: "8px",
-          fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+          fontFamily: "var(--font-sans)",
         },
       }}
     >
-      <html lang="en" suppressHydrationWarning>
+      <html
+        lang="en"
+        className={`${display.variable} ${body.variable} ${mono.variable}`}
+        suppressHydrationWarning
+      >
         <head>
           <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         </head>

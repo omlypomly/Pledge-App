@@ -11,9 +11,9 @@ function Bill() {
       <rect x="1" y="1" width="118" height="54" rx="4" fill="#85bb65" stroke="#3f6e2a" strokeWidth="2" />
       <rect x="7" y="7" width="106" height="42" rx="2" fill="none" stroke="#3f6e2a" strokeWidth="1.5" strokeDasharray="3 2" />
       <circle cx="60" cy="28" r="15" fill="#a9d18e" stroke="#3f6e2a" strokeWidth="1.5" />
-      <text x="60" y="35" textAnchor="middle" fontSize="20" fontWeight="800" fill="#2d5220" fontFamily="system-ui, sans-serif">$</text>
-      <text x="16" y="22" fontSize="11" fontWeight="800" fill="#2d5220" fontFamily="system-ui, sans-serif">1</text>
-      <text x="98" y="46" fontSize="11" fontWeight="800" fill="#2d5220" fontFamily="system-ui, sans-serif">1</text>
+      <text x="60" y="35" textAnchor="middle" fontSize="20" fontWeight="800" fill="#2d5220" fontFamily="var(--font-display), sans-serif">$</text>
+      <text x="16" y="22" fontSize="11" fontWeight="800" fill="#2d5220" fontFamily="var(--font-display), sans-serif">1</text>
+      <text x="98" y="46" fontSize="11" fontWeight="800" fill="#2d5220" fontFamily="var(--font-display), sans-serif">1</text>
     </svg>
   );
 }
