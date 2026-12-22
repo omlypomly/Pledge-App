@@ -56,7 +56,7 @@ Pledge is a web app for accountability challenges with money at stake. A group o
    | `DATABASE_URL` | Your PostgreSQL provider |
    | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk dashboard |
    | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe dashboard |
-   | `UPLOADTHING_SECRET`, `UPLOADTHING_APP_ID` | UploadThing dashboard |
+   | `UPLOADTHING_TOKEN` | UploadThing dashboard |
    | `OPENAI_API_KEY` | OpenAI platform |
    | `PUSHER_*`, `NEXT_PUBLIC_PUSHER_*` | Pusher dashboard |
 
