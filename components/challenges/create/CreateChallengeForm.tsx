@@ -10,7 +10,7 @@ import { InviteLink } from "@/components/challenges/InviteLink";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createChallenge } from "@/lib/actions/challenges";
-import { checkGoal, draftMilestones } from "@/lib/actions/ai";
+import { checkGoal, draftDescription, draftMilestones } from "@/lib/actions/ai";
 import {
   LIMITS,
   validateGoal,
@@ -68,6 +68,7 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
   const [errors, setErrors] = useState<Errors>({});
   const [checking, startChecking] = useTransition();
   const [drafting, startDrafting] = useTransition();
+  const [writing, startWriting] = useTransition();
   const [saving, startSaving] = useTransition();
   const [created, setCreated] = useState<{ id: string; inviteLink: string } | null>(null);
 
@@ -127,6 +128,32 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
       return;
     }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  function writeDescriptionForMe() {
+    const previous = form.description;
+    // The writer works from the name and goal type, so those need to be filled in first.
+    const { name, goalType } = validateGoal(form);
+    if (name || goalType) {
+      setErrors({ ...(name && { name }), ...(goalType && { goalType }) });
+      return;
+    }
+    startWriting(async () => {
+      try {
+        const result = await draftDescription({ name: form.name, goalType: form.goalType, description: previous });
+        if (!result.ok) {
+          setErrors(result.errors as Errors);
+          return;
+        }
+        update("description", result.description);
+        toast.success(
+          result.source === "ai" ? "Description written. Check it says what you mean." : "Here's a starter. Add your own numbers and details.",
+          { action: { label: "Undo", onClick: () => update("description", previous) } }
+        );
+      } catch {
+        toast.error("Couldn't write a description. Try again, or write your own.");
+      }
+    });
   }
 
   function draftWithAi() {
@@ -214,8 +241,15 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
             <Field id="name" label="Challenge name" hint="Short and specific, like “Run a 10K by March”." error={err("name")}>
               <Input id="name" value={form.name} maxLength={60} onChange={(e) => update("name", e.target.value)} aria-invalid={!!err("name")} className={cn(err("name") && invalidClass)} />
             </Field>
-            <Field id="description" label="What does finishing look like?" hint="Say what you'll do and how you'll know it's done." error={err("description")}>
-              <Textarea id="description" rows={3} maxLength={500} value={form.description} onChange={(e) => update("description", e.target.value)} aria-invalid={!!err("description")} className={cn(err("description") && invalidClass)} />
+            <Field id="description" label="What does finishing look like?" hint="Say what you'll do and how you'll know it's done." error={err("description")}
+              action={
+                <Button type="button" variant="outline" size="sm" onClick={writeDescriptionForMe} disabled={writing || checking}>
+                  {writing ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                  {writing ? "Writing" : form.description.trim() ? "Improve it" : "Write it for me"}
+                </Button>
+              }
+            >
+              <Textarea id="description" rows={4} maxLength={500} readOnly={writing} aria-busy={writing} value={form.description} onChange={(e) => update("description", e.target.value)} aria-invalid={!!err("description")} className={cn(err("description") && invalidClass)} />
             </Field>
           </div>
         )}
@@ -367,7 +401,7 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
           <ChevronLeft /> Back
         </Button>
         {step < STEPS.length - 1 ? (
-          <Button type="button" onClick={next} disabled={checking}>
+          <Button type="button" onClick={next} disabled={checking || writing}>
             {checking ? <><Loader2 className="animate-spin" /> Checking</> : <>Next <ChevronRight /></>}
           </Button>
         ) : (

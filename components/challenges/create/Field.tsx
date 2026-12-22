@@ -6,17 +6,27 @@ export function Field({
   label,
   hint,
   error,
+  action,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  /** A small control shown beside the label. */
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      {action ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label htmlFor={id}>{label}</Label>
+          {action}
+        </div>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       {children}
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-caption font-semibold text-danger">
