@@ -12,6 +12,7 @@ export default async function OnboardingPage({
 }) {
   const user = await syncUser();
   if (!user) redirect("/sign-in");
+  if (user.isBanned) redirect("/suspended");
 
   const next = safeNextPath((await searchParams).next);
   if (isOnboarded(user)) redirect(next ?? "/dashboard");

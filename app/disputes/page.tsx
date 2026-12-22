@@ -35,7 +35,7 @@ export default async function DisputesPage() {
   if (!clerkId) redirect("/sign-in");
 
   const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user || user.role !== "ADMIN") redirect("/dashboard");
+  if (!user || user.role !== "ADMIN" || user.isBanned) redirect("/dashboard");
 
   const disputes = await getDisputes();
 

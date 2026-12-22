@@ -13,7 +13,7 @@ import { formatCurrency } from "@/lib/utils";
 async function getAdminUser(clerkId: string) {
   return prisma.user.findUnique({
     where: { clerkId },
-    select: { role: true },
+    select: { role: true, isBanned: true },
   });
 }
 
@@ -71,7 +71,7 @@ export default async function AdminPage() {
   if (!clerkId) redirect("/sign-in");
 
   const adminUser = await getAdminUser(clerkId);
-  if (!adminUser || adminUser.role !== "ADMIN") redirect("/dashboard");
+  if (!adminUser || adminUser.role !== "ADMIN" || adminUser.isBanned) redirect("/dashboard");
 
   const stats = await getAdminStats();
 

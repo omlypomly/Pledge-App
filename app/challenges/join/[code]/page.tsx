@@ -78,7 +78,7 @@ export default function JoinChallengePage() {
   useEffect(() => {
     async function fetchChallenge() {
       try {
-        const res = await fetch(`/api/challenges/preview?code=${code}`);
+        const res = await fetch(`/api/challenges/preview?code=${encodeURIComponent(code)}`);
         if (!res.ok) {
           const data = await res.json();
           setError(data.error ?? "Challenge not found");
@@ -100,9 +100,13 @@ export default function JoinChallengePage() {
     startTransition(async () => {
       try {
         const result = await joinChallenge(code);
+        if ("error" in result) {
+          setJoinError(result.error);
+          return;
+        }
         setJoined(true);
         // Redirect to deposit/checkout page
-        router.push(`/challenges/${result.challenge.id}?joined=true`);
+        router.push(`/challenges/${result.challengeId}?joined=true`);
       } catch (err) {
         setJoinError(err instanceof Error ? err.message : "Failed to join challenge");
       }

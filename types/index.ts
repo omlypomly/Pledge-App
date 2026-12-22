@@ -153,9 +153,6 @@ export interface CreateChallengeInput {
   durationMonths: number;
   stakeAmount: number;
   maxParticipants: number;
-  isPrivate?: boolean;
-  customRules?: string;
-  coverImageUrl?: string;
   milestones: {
     title: string;
     description: string;

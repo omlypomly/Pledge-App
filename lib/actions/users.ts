@@ -2,6 +2,9 @@
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
+import { UserError, returnUserErrors } from "@/lib/errors";
+import { requireUsage, takeUsage } from "@/lib/usage-limits";
 import { revalidatePath } from "next/cache";
 import { validateBio, validateDisplayName, validateOnboarding, validateUsername } from "@/lib/validation/profile";
 
@@ -37,10 +40,23 @@ export async function syncUser() {
   return user;
 }
 
+/** What other signed-in people can see. Never add email, payment or moderation fields here. */
 export async function getUserProfile(userId: string) {
+  await requireUser();
   return prisma.user.findUnique({
     where: { id: userId },
-    include: {
+    select: {
+      displayName: true,
+      username: true,
+      avatarUrl: true,
+      bio: true,
+      xp: true,
+      level: true,
+      streakCount: true,
+      longestStreak: true,
+      totalEarned: true,
+      challengesWon: true,
+      challengesEntered: true,
       badges: true,
       participants: {
         include: {
@@ -51,50 +67,41 @@ export async function getUserProfile(userId: string) {
         orderBy: { createdAt: "desc" },
         take: 10,
       },
-      _count: {
-        select: {
-          participants: true,
-          badges: true,
-        },
-      },
     },
   });
 }
 
-export async function updateProfile(data: {
-  displayName?: string;
-  username?: string;
-  bio?: string;
-  timezone?: string;
-}) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+export async function updateProfile(input: { displayName?: string; username?: string; bio?: string }) {
+  return returnUserErrors(async () => {
+    const user = await requireUser();
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+    // Copy the editable fields one by one. The browser controls this object, so passing it
+    // straight to the database would let someone set their own role, XP or earnings.
+    const { displayName, username, bio } = input;
+    for (const value of [displayName, username, bio]) {
+      if (value !== undefined && typeof value !== "string") throw new UserError("That didn't look right. Try again.");
+    }
+    const problem =
+      (displayName !== undefined && validateDisplayName(displayName)) ||
+      (username && validateUsername(username)) ||
+      (bio !== undefined && validateBio(bio));
+    if (problem) throw new UserError(problem);
+    await requireUsage(user.id, "profile.update");
 
-  const problem =
-    (data.displayName !== undefined && validateDisplayName(data.displayName)) ||
-    (data.username !== undefined && data.username !== "" && validateUsername(data.username)) ||
-    (data.bio !== undefined && validateBio(data.bio));
-  if (problem) throw new Error(problem);
-  if (data.username) data.username = data.username.trim().toLowerCase();
-  if (data.displayName) data.displayName = data.displayName.trim();
+    const cleanUsername = username?.trim().toLowerCase() || undefined;
+    if (cleanUsername) {
+      const existing = await prisma.user.findFirst({ where: { username: cleanUsername, id: { not: user.id } } });
+      if (existing) throw new UserError("Username already taken");
+    }
 
-  if (data.username) {
-    const existing = await prisma.user.findFirst({
-      where: { username: data.username, id: { not: user.id } },
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { displayName: displayName?.trim(), username: cleanUsername, bio: bio?.trim() },
     });
-    if (existing) throw new Error("Username already taken");
-  }
 
-  const updated = await prisma.user.update({
-    where: { id: user.id },
-    data,
+    revalidatePath(`/profile/${user.id}`);
+    return { success: true as const };
   });
-
-  revalidatePath(`/profile/${user.id}`);
-  return { success: true, user: updated };
 }
 
 export async function acceptTerms() {
@@ -123,7 +130,8 @@ export async function verifyAge() {
 
 export async function getLeaderboard(limit = 50) {
   return prisma.user.findMany({
-    where: { isBanned: false },
+    // People who haven't finished signing up haven't agreed to be shown publicly.
+    where: { isBanned: false, tosAccepted: true },
     select: {
       id: true,
       displayName: true,
@@ -136,7 +144,7 @@ export async function getLeaderboard(limit = 50) {
       challengesEntered: true,
     },
     orderBy: { xp: "desc" },
-    take: limit,
+    take: Math.min(limit, 100),
   });
 }
 
@@ -184,6 +192,10 @@ export async function completeOnboarding(input: {
 
   const errors = validateOnboarding(input);
   if (Object.keys(errors).length) return { ok: false as const, errors };
+
+  if (user.isBanned) return { ok: false as const, errors: { form: "This account is suspended." } };
+  const usage = await takeUsage(user.id, "profile.update");
+  if (!usage.ok) return { ok: false as const, errors: { form: usage.message } };
 
   const username = input.username.trim().toLowerCase();
   const taken = await prisma.user.findFirst({ where: { username, id: { not: user.id } } });

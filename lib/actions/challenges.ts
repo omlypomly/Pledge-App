@@ -1,10 +1,12 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { requireReadyUser, requireUser } from "@/lib/auth";
+import { UserError, returnUserErrors } from "@/lib/errors";
+import { requireUsage } from "@/lib/usage-limits";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { validateChallenge } from "@/lib/validation/challenge";
-import { checkChallengeMakesSense } from "@/lib/ai/verification";
+import { senseCheckWithinLimit } from "@/lib/ai/sense-check";
 import { generateInviteCode, generateInviteLink } from "@/lib/utils";
 import { getAppUrl } from "@/lib/app-url";
 import type { CreateChallengeInput } from "@/types";
@@ -12,21 +14,15 @@ import { addMonths } from "date-fns";
 
 export async function createChallenge(input: CreateChallengeInput) {
   try {
-    const { userId: clerkId } = await auth();
-    if (!clerkId) return { success: false as const, error: "Unauthorized" };
-
-    const user = await prisma.user.findUnique({ where: { clerkId } });
-    if (!user) return { success: false as const, error: "User not found" };
-    if (!user.ageVerified || !user.tosAccepted) {
-      return { success: false as const, error: "Finish setting up your account first." };
-    }
+    const user = await requireReadyUser();
 
     // Never trust the browser: run the same checks the form runs, plus the AI sense check.
     const errors = validateChallenge(input);
     if (Object.keys(errors).length) {
       return { success: false as const, error: Object.values(errors)[0], errors };
     }
-    const sense = await checkChallengeMakesSense(input);
+    await requireUsage(user.id, "challenge.create");
+    const sense = await senseCheckWithinLimit(user.id, input);
     if (!sense.sensible) {
       return {
         success: false as const,
@@ -47,9 +43,6 @@ export async function createChallenge(input: CreateChallengeInput) {
       durationMonths: input.durationMonths,
       stakeAmount: input.stakeAmount,
       maxParticipants: input.maxParticipants,
-      isPrivate: input.isPrivate ?? false,
-      customRules: input.customRules,
-      coverImageUrl: input.coverImageUrl,
       inviteCode,
       inviteLink,
       creatorId: user.id,
@@ -79,64 +72,57 @@ export async function createChallenge(input: CreateChallengeInput) {
     revalidatePath("/dashboard");
     return { success: true as const, challenge };
   } catch (error) {
+    if (error instanceof UserError) return { success: false as const, error: error.message };
     console.error("createChallenge error:", error);
     return { success: false as const, error: "Failed to create challenge" };
   }
 }
 
 export async function joinChallenge(inviteCode: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+  return returnUserErrors(async () => {
+    const user = await requireReadyUser();
+    await requireUsage(user.id, "challenge.join");
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
-  if (!user.ageVerified || !user.tosAccepted) throw new Error("Finish setting up your account first.");
+    const challengeId = await prisma.$transaction(async (tx) => {
+      const found = await tx.challenge.findUnique({ where: { inviteCode: String(inviteCode) }, select: { id: true } });
+      if (!found) throw new UserError("Challenge not found");
+      // Lock the challenge so two people can't both take the last spot.
+      await tx.$executeRaw`SELECT 1 FROM "Challenge" WHERE id = ${found.id} FOR UPDATE`;
 
-  const challenge = await prisma.challenge.findUnique({
-    where: { inviteCode },
-    include: { participants: true },
+      const challenge = await tx.challenge.findUniqueOrThrow({
+        where: { id: found.id },
+        include: { participants: { select: { userId: true } } },
+      });
+      if (challenge.status === "ACTIVE") throw new UserError("Challenge already started");
+      if (challenge.status !== "DRAFT" && challenge.status !== "PENDING") throw new UserError("Challenge is over");
+      if (challenge.participants.some((p) => p.userId === user.id)) throw new UserError("Already joined this challenge");
+      if (challenge.participants.length >= challenge.maxParticipants) throw new UserError("Challenge is full");
+
+      await tx.participant.create({
+        data: { userId: user.id, challengeId: challenge.id, stakeAmount: challenge.stakeAmount, status: "INVITED" },
+      });
+      await tx.chatMessage.create({
+        data: {
+          challengeId: challenge.id,
+          userId: user.id,
+          content: `${user.displayName || "A new member"} joined the challenge! 🎉`,
+          isSystem: true,
+        },
+      });
+      return challenge.id;
+    });
+
+    revalidatePath(`/challenges/${challengeId}`);
+    return { challengeId };
   });
-
-  if (!challenge) throw new Error("Challenge not found");
-  if (challenge.status === "ACTIVE") throw new Error("Challenge already started");
-  if (challenge.status === "COMPLETED") throw new Error("Challenge is over");
-  if (challenge.participants.length >= challenge.maxParticipants) {
-    throw new Error("Challenge is full");
-  }
-
-  const existing = challenge.participants.find((p) => p.userId === user.id);
-  if (existing) throw new Error("Already joined this challenge");
-
-  const participant = await prisma.participant.create({
-    data: {
-      userId: user.id,
-      challengeId: challenge.id,
-      stakeAmount: challenge.stakeAmount,
-      status: "INVITED",
-    },
-  });
-
-  await prisma.chatMessage.create({
-    data: {
-      challengeId: challenge.id,
-      userId: user.id,
-      content: `${user.displayName || "A new member"} joined the challenge! 🎉`,
-      isSystem: true,
-    },
-  });
-
-  revalidatePath(`/challenges/${challenge.id}`);
-  return { success: true, participant, challenge };
 }
 
+/** Only people in the challenge and admins can open it, because it holds the chat, the proof and the invite code. */
 export async function getChallengeById(id: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+  const user = await requireUser();
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-
-  return prisma.challenge.findUnique({
-    where: { id },
+  return prisma.challenge.findFirst({
+    where: { id, ...(user.role !== "ADMIN" && { participants: { some: { userId: user.id } } }) },
     include: {
       creator: {
         select: { id: true, displayName: true, avatarUrl: true, username: true },
@@ -160,11 +146,7 @@ export async function getChallengeById(id: string) {
         orderBy: { orderIndex: "asc" },
         include: {
           submissions: {
-            where: user
-              ? {
-                  participant: { userId: user.id },
-                }
-              : undefined,
+            where: { participant: { userId: user.id } },
             orderBy: { submittedAt: "desc" },
             take: 1,
           },
@@ -176,11 +158,7 @@ export async function getChallengeById(id: string) {
 }
 
 export async function getUserChallenges() {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
-
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) return [];
+  const user = await requireUser();
 
   return prisma.challenge.findMany({
     where: {
@@ -204,11 +182,7 @@ export async function getUserChallenges() {
 }
 
 export async function startChallenge(challengeId: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
-
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+  const user = await requireReadyUser();
 
   const challenge = await prisma.challenge.findUnique({
     where: { id: challengeId },
@@ -224,8 +198,9 @@ export async function startChallenge(challengeId: string) {
   const now = new Date();
   const endsAt = addMonths(now, challenge.durationMonths);
 
-  await prisma.challenge.update({
-    where: { id: challengeId },
+  // Only the first of two quick clicks finds the challenge still waiting to start.
+  const started = await prisma.challenge.updateMany({
+    where: { id: challengeId, status: "PENDING" },
     data: {
       status: "ACTIVE",
       startsAt: now,
@@ -234,6 +209,7 @@ export async function startChallenge(challengeId: string) {
       totalParticipants: challenge.participants.length,
     },
   });
+  if (started.count === 0) throw new Error("Challenge not in pending state");
 
   await prisma.participant.updateMany({
     where: { challengeId, depositedAt: { not: null } },

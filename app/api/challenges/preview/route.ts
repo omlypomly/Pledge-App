@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { requireUser } from "@/lib/auth";
+import { handleApi, limitResponse } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
-  try {
-    const { userId: clerkId } = await auth();
+  return handleApi(async () => {
+    const user = await requireUser();
+    // Slows down anyone guessing invite codes.
+    const limited = await limitResponse(user.id, "invite.lookup");
+    if (limited) return limited;
 
     const { searchParams } = new URL(request.url);
     const code = searchParams.get("code");
@@ -37,18 +41,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Challenge not found" }, { status: 404 });
     }
 
-    let alreadyJoined = false;
-    if (clerkId) {
-      const user = await prisma.user.findUnique({ where: { clerkId } });
-      if (user) {
-        const participant = await prisma.participant.findUnique({
-          where: {
-            userId_challengeId: { userId: user.id, challengeId: challenge.id },
-          },
-        });
-        alreadyJoined = participant !== null;
-      }
-    }
+    const participant = await prisma.participant.findUnique({
+      where: { userId_challengeId: { userId: user.id, challengeId: challenge.id } },
+    });
+    const alreadyJoined = participant !== null;
 
     const isFull = challenge._count.participants >= challenge.maxParticipants;
 
@@ -75,8 +71,5 @@ export async function GET(request: NextRequest) {
       alreadyJoined,
       isFull,
     });
-  } catch (error) {
-    console.error("Challenge preview error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
+  });
 }

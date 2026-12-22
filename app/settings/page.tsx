@@ -25,7 +25,11 @@ export default function SettingsPage() {
   const handleSave = async () => {
     setLoading(true);
     try {
-      await updateProfile({ displayName, username: username || undefined, bio: bio || undefined });
+      const result = await updateProfile({ displayName, username: username || undefined, bio: bio || undefined });
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
       toast.success("Profile updated!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update");

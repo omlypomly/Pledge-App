@@ -34,16 +34,15 @@ export async function POST(req: NextRequest) {
 
         if (type === "stake_deposit" && challengeId && participantId) {
           // Stripe can deliver the same event more than once, so only count a stake once.
-          const participant = await prisma.participant.findUnique({ where: { id: participantId } });
-          if (!participant || participant.depositedAt) break;
-
-          const amount = pi.amount / 100;
-          await prisma.$transaction([
-            prisma.participant.update({
-              where: { id: participantId },
+          // Claiming the stake and recording the money happen together, so two deliveries at once can't both pass.
+          const amount = pi.amount_received / 100;
+          const counted = await prisma.$transaction(async (tx) => {
+            const claimed = await tx.participant.updateMany({
+              where: { id: participantId, challengeId, userId, depositedAt: null },
               data: { depositedAt: new Date(), stripePaymentIntentId: pi.id },
-            }),
-            prisma.transaction.create({
+            });
+            if (claimed.count === 0) return false;
+            await tx.transaction.create({
               data: {
                 userId,
                 challengeId,
@@ -53,19 +52,28 @@ export async function POST(req: NextRequest) {
                 stripePaymentIntentId: pi.id,
                 description: "Stake deposit",
               },
-            }),
-            prisma.challenge.update({
+            });
+            await tx.challenge.update({
               where: { id: challengeId },
               data: { prizePool: { increment: amount } },
-            }),
-            prisma.user.update({
+            });
+            await tx.user.update({
               where: { id: userId },
               data: {
                 totalStaked: { increment: amount },
                 challengesEntered: { increment: 1 },
               },
-            }),
-          ]);
+            });
+            return true;
+          });
+
+          if (!counted) {
+            const participant = await prisma.participant.findUnique({ where: { id: participantId } });
+            if (participant?.stripePaymentIntentId !== pi.id) {
+              console.error("Stake payment doesn't match an unpaid stake and may need a refund:", pi.id);
+            }
+            break;
+          }
 
           const challenge = await prisma.challenge.findUnique({
             where: { id: challengeId },
