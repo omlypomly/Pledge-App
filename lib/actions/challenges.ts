@@ -3,24 +3,45 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { validateChallenge } from "@/lib/validation/challenge";
+import { checkChallengeMakesSense } from "@/lib/ai/verification";
 import { generateInviteCode, generateInviteLink } from "@/lib/utils";
+import { getAppUrl } from "@/lib/app-url";
 import type { CreateChallengeInput } from "@/types";
 import { addMonths } from "date-fns";
 
 export async function createChallenge(input: CreateChallengeInput) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+  try {
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false as const, error: "Unauthorized" };
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+    const user = await prisma.user.findUnique({ where: { clerkId } });
+    if (!user) return { success: false as const, error: "User not found" };
+    if (!user.ageVerified || !user.tosAccepted) {
+      return { success: false as const, error: "Finish setting up your account first." };
+    }
+
+    // Never trust the browser: run the same checks the form runs, plus the AI sense check.
+    const errors = validateChallenge(input);
+    if (Object.keys(errors).length) {
+      return { success: false as const, error: Object.values(errors)[0], errors };
+    }
+    const sense = await checkChallengeMakesSense(input);
+    if (!sense.sensible) {
+      return {
+        success: false as const,
+        error: sense.reason || "This challenge doesn't read like a goal you can prove.",
+        errors: { description: sense.reason },
+      };
+    }
 
   const inviteCode = generateInviteCode();
-  const inviteLink = generateInviteLink(inviteCode);
+  const inviteLink = generateInviteLink(await getAppUrl(), inviteCode);
 
   const challenge = await prisma.challenge.create({
     data: {
-      name: input.name,
-      description: input.description,
+      name: input.name.trim(),
+      description: input.description.trim(),
       goalType: input.goalType as never,
       verificationMethod: input.verificationMethod as never,
       durationMonths: input.durationMonths,
@@ -34,11 +55,11 @@ export async function createChallenge(input: CreateChallengeInput) {
       creatorId: user.id,
       milestones: {
         create: input.milestones.map((m, i) => ({
-          title: m.title,
-          description: m.description,
+          title: m.title.trim(),
+          description: m.description.trim(),
           deadline: m.deadline,
           targetValue: m.targetValue,
-          targetUnit: m.targetUnit,
+          targetUnit: m.targetUnit?.trim() || undefined,
           orderIndex: i + 1,
         })),
       },
@@ -55,8 +76,12 @@ export async function createChallenge(input: CreateChallengeInput) {
     },
   });
 
-  revalidatePath("/dashboard");
-  return { success: true, challenge };
+    revalidatePath("/dashboard");
+    return { success: true as const, challenge };
+  } catch (error) {
+    console.error("createChallenge error:", error);
+    return { success: false as const, error: "Failed to create challenge" };
+  }
 }
 
 export async function joinChallenge(inviteCode: string) {
@@ -65,6 +90,7 @@ export async function joinChallenge(inviteCode: string) {
 
   const user = await prisma.user.findUnique({ where: { clerkId } });
   if (!user) throw new Error("User not found");
+  if (!user.ageVerified || !user.tosAccepted) throw new Error("Finish setting up your account first.");
 
   const challenge = await prisma.challenge.findUnique({
     where: { inviteCode },
@@ -165,7 +191,7 @@ export async function getUserChallenges() {
         select: { displayName: true, avatarUrl: true },
       },
       participants: {
-        select: { userId: true, status: true },
+        select: { userId: true, status: true, depositedAt: true },
       },
       milestones: {
         select: { id: true, title: true, status: true, deadline: true },
@@ -225,102 +251,4 @@ export async function startChallenge(challengeId: string) {
 
   revalidatePath(`/challenges/${challengeId}`);
   return { success: true };
-}
-
-export async function eliminateParticipant(participantId: string, milestoneId: string) {
-  const participant = await prisma.participant.update({
-    where: { id: participantId },
-    data: {
-      status: "ELIMINATED",
-      eliminatedAt: new Date(),
-      eliminationMilestoneId: milestoneId,
-    },
-    include: {
-      user: { select: { displayName: true } },
-      challenge: { select: { id: true, name: true } },
-    },
-  });
-
-  await prisma.chatMessage.create({
-    data: {
-      challengeId: participant.challengeId,
-      userId: participant.userId,
-      content: `🔴 ${participant.user.displayName || "A participant"} was eliminated from the challenge.`,
-      isSystem: true,
-    },
-  });
-
-  await prisma.notification.create({
-    data: {
-      userId: participant.userId,
-      challengeId: participant.challengeId,
-      type: "ELIMINATED",
-      title: "You've been eliminated",
-      body: `You missed a milestone in ${participant.challenge.name} and have been eliminated.`,
-    },
-  });
-
-  revalidatePath(`/challenges/${participant.challengeId}`);
-  return { success: true };
-}
-
-export async function completeChallenge(challengeId: string) {
-  const challenge = await prisma.challenge.findUnique({
-    where: { id: challengeId },
-    include: {
-      participants: { where: { status: "ACTIVE" } },
-    },
-  });
-
-  if (!challenge) throw new Error("Challenge not found");
-
-  const winners = challenge.participants;
-  const prizePerWinner =
-    winners.length > 0
-      ? (challenge.prizePool * (1 - challenge.platformFeePercent / 100)) /
-        winners.length
-      : 0;
-
-  await prisma.$transaction([
-    prisma.challenge.update({
-      where: { id: challengeId },
-      data: {
-        status: "COMPLETED",
-        winnersCount: winners.length,
-      },
-    }),
-    ...winners.map((p) =>
-      prisma.participant.update({
-        where: { id: p.id },
-        data: { status: "WINNER", payoutAmount: prizePerWinner },
-      })
-    ),
-    ...winners.map((p) =>
-      prisma.payout.create({
-        data: {
-          challengeId,
-          participantId: p.id,
-          amount: challenge.prizePool / winners.length,
-          platformFee:
-            (challenge.prizePool / winners.length) *
-            (challenge.platformFeePercent / 100),
-          netAmount: prizePerWinner,
-          status: "PENDING",
-        },
-      })
-    ),
-    ...winners.map((p) =>
-      prisma.user.update({
-        where: { id: p.userId },
-        data: {
-          challengesWon: { increment: 1 },
-          totalEarned: { increment: prizePerWinner },
-          xp: { increment: 500 },
-        },
-      })
-    ),
-  ]);
-
-  revalidatePath(`/challenges/${challengeId}`);
-  return { success: true, winners: winners.length, prizePerWinner };
 }

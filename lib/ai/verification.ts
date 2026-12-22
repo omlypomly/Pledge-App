@@ -46,20 +46,27 @@ Return a JSON object with:
       image_url: { url, detail: "high" as const },
     }));
 
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            ...imageContent,
-          ],
-        },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 500,
-    });
+    const request = () =>
+      getOpenAI().chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text", text: prompt }, ...imageContent],
+          },
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 500,
+      });
+
+    // One retry covers brief outages and rate limits before falling back to a group vote.
+    let response;
+    try {
+      response = await request();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      response = await request();
+    }
 
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error("No response from AI");
@@ -77,7 +84,7 @@ Return a JSON object with:
     return {
       confidence: 0,
       approved: false,
-      analysis: "AI verification temporarily unavailable",
+      analysis: "The AI check couldn't run, so this check-in needs a group vote.",
       flags: ["ai_unavailable"],
       riskScore: 50,
     };
@@ -165,4 +172,55 @@ export async function calculateWinProbability(
   const experienceBonus = Math.min(previousChallengesWon * 0.05, 0.2);
   const base = completionRate * 0.6 + punctualityRate * 0.3 + experienceBonus;
   return Math.max(0, Math.min(100, Math.round(base * 100)));
+}
+
+export interface SenseCheck {
+  sensible: boolean;
+  /** A short, friendly reason shown to the person when the goal doesn't make sense. */
+  reason: string;
+}
+
+/**
+ * Asks the AI whether a challenge reads like a real, checkable goal.
+ * Fails open: if the AI can't be reached, the rule-based checks still apply.
+ */
+export async function checkChallengeMakesSense(input: {
+  name: string;
+  description: string;
+  goalType: string;
+  milestones?: { title: string; description: string }[];
+}): Promise<SenseCheck> {
+  if (!process.env.OPENAI_API_KEY) return { sensible: true, reason: "" };
+
+  const milestoneLines = (input.milestones ?? [])
+    .map((m, i) => `${i + 1}. ${m.title}: ${m.description}`)
+    .join("\n");
+
+  const prompt = `You review goals for an app where friends stake money on reaching a goal and prove progress with photos or screenshots.
+
+Decide if this challenge is a real, understandable goal that someone could show proof of. Reject keyboard mashing, nonsense, jokes with no real goal, placeholder text, goals that are impossible to prove, and milestones that don't relate to the goal. Accept short or informal goals if the meaning is clear.
+
+Goal type: ${input.goalType}
+Name: ${input.name}
+Description: ${input.description}
+${milestoneLines ? `Milestones:\n${milestoneLines}` : ""}
+
+Reply with JSON: {"sensible": boolean, "reason": string}. If not sensible, "reason" is one short sentence, addressed to the person as "you", saying what to fix. If sensible, "reason" is "".`;
+
+  try {
+    const response = await getOpenAI().chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+      max_tokens: 120,
+    });
+    const parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
+    return {
+      sensible: parsed.sensible !== false,
+      reason: typeof parsed.reason === "string" ? parsed.reason : "",
+    };
+  } catch (error) {
+    console.error("Sense check failed:", error);
+    return { sensible: true, reason: "" };
+  }
 }

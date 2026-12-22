@@ -1,6 +1,17 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { nanoid } from "nanoid";
+
+// Teach tailwind-merge about the custom type ramp and shadows in globals.css,
+// so a size like text-body isn't mistaken for a colour like text-on-brand.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["caption", "body", "body-lg", "subtitle", "title-3", "title-2", "title-1", "large-title", "display"],
+      shadow: ["2", "4", "8", "16", "28", "64"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,8 +52,8 @@ export function generateInviteCode(): string {
   return nanoid(8).toUpperCase();
 }
 
-export function generateInviteLink(code: string): string {
-  return `${process.env.NEXT_PUBLIC_APP_URL}/challenges/join/${code}`;
+export function generateInviteLink(appUrl: string, code: string): string {
+  return `${appUrl}/challenges/join/${code}`;
 }
 
 export function calculatePrizePool(
@@ -70,7 +81,7 @@ export function getStatusColor(status: string): string {
     ACTIVE: "text-green-400",
     ELIMINATED: "text-red-400",
     PENDING: "text-yellow-400",
-    WINNER: "text-purple-400",
+    WINNER: "text-[#785964]",
     COMPLETED: "text-blue-400",
     DRAFT: "text-gray-400",
   };

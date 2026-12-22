@@ -10,15 +10,14 @@ const isPublicRoute = createRouteMatcher([
   "/privacy",
   "/leaderboard",
   "/api/webhooks(.*)",
+  "/api/cron(.*)",
+  "/api/health",
 ]);
-
-const isAdminRoute = createRouteMatcher(["/admin(.*)", "/disputes(.*)"]);
 
 export default clerkMiddleware(async (auth, request: NextRequest) => {
   if (!isPublicRoute(request)) {
     await auth.protect();
   }
-
   return NextResponse.next();
 });
 

@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { themeScript } from "@/components/theme/theme-script";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Headings get Bricolage Grotesque for its quirky, hand-set feel; body text
+// uses Instrument Sans, which stays readable at small sizes.
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-bricolage",
+  display: "swap",
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const body = Instrument_Sans({
   subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "StakeUp — Accountability Challenges with Real Stakes",
+  title: "Pledge. — Accountability Challenges with Real Stakes",
   description:
     "Put your money where your goals are. Join friend groups, stake money, hit milestones, and win the prize pool.",
   keywords: ["accountability", "challenges", "fitness goals", "money stake", "friend groups"],
   openGraph: {
-    title: "StakeUp",
+    title: "Pledge.",
     description: "Accountability challenges with real financial stakes",
     type: "website",
   },
@@ -35,26 +45,42 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#7c3aed",
-          colorBackground: "#0d0d1a",
-          colorInputBackground: "#1a1a2e",
-          borderRadius: "0.75rem",
+          colorPrimary: "var(--brand)",
+          colorPrimaryForeground: "var(--on-brand)",
+          colorBackground: "var(--surface)",
+          colorInput: "var(--surface)",
+          colorInputForeground: "var(--fg-1)",
+          colorForeground: "var(--fg-1)",
+          colorMutedForeground: "var(--fg-3)",
+          colorNeutral: "var(--fg-1)",
+          colorBorder: "var(--stroke-1)",
+          borderRadius: "8px",
+          fontFamily: "var(--font-sans)",
         },
       }}
     >
-      <html lang="en" className="dark">
+      <html
+        lang="en"
+        className={`${display.variable} ${body.variable} ${mono.variable}`}
+        suppressHydrationWarning
+      >
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        </head>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#080810] text-white`}
+          className="antialiased bg-canvas text-fg-1"
         >
           {children}
           <Toaster
-            theme="dark"
+            theme="system"
             position="top-right"
             toastOptions={{
               style: {
-                background: "#1a1a2e",
-                border: "1px solid rgba(124,58,237,0.3)",
-                color: "white",
+                background: "var(--surface)",
+                border: "1px solid var(--stroke-2)",
+                borderRadius: "8px",
+                boxShadow: "var(--shadow-16)",
+                color: "var(--fg-1)",
               },
             }}
           />
