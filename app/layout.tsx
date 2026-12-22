@@ -24,7 +24,18 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+// Social preview images need absolute URLs. On Vercel, fall back to the
+// production domain it provides when NEXT_PUBLIC_APP_URL isn't usable.
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = URL.canParse(appUrl)
+  ? appUrl
+  : vercelDomain
+    ? `https://${vercelDomain}`
+    : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Pledge. — Accountability Challenges with Real Stakes",
   description:
     "Put your money where your goals are. Join friend groups, stake money, hit milestones, and win the prize pool.",

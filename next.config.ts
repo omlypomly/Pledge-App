@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // exifr loads fs and zlib with a dynamic require, which fails once bundled.
+  serverExternalPackages: ["exifr"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.clerk.com" },
