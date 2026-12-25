@@ -222,7 +222,8 @@ export default function SubmitProofPage() {
             proofType,
             notes: notes.trim() || undefined,
           });
-          setResult(res);
+          if ("error" in res) setSubmitError(res.error);
+          else setResult(res);
         } catch (err) {
           setSubmitError(
             err instanceof Error ? err.message : "Submission failed"

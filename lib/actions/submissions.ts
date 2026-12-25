@@ -1,9 +1,12 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { requireParticipant, requireReadyUser, requireUser } from "@/lib/auth";
+import { UserError, returnUserErrors } from "@/lib/errors";
+import { requireUsage, takeUsage } from "@/lib/usage-limits";
+import { proofProblem } from "@/lib/validation/proof";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { verifyMilestoneProof } from "@/lib/ai/verification";
+import { skippedVerification, verifyMilestoneProof } from "@/lib/ai/verification";
 import { inspectProofImages, summarizeProofChecks } from "@/lib/ai/proof-checks";
 import { addHours } from "date-fns";
 
@@ -14,48 +17,50 @@ export async function submitMilestoneProof(data: {
   proofType: string;
   notes?: string;
 }) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+  return returnUserErrors(() => submitProof(data));
+}
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+async function submitProof(data: Parameters<typeof submitMilestoneProof>[0]) {
+  const user = await requireReadyUser();
+  const participant = await requireParticipant(user.id, data.challengeId);
+  if (participant.status === "ELIMINATED") throw new UserError("You're out of this challenge.");
+  if (participant.status !== "ACTIVE") throw new UserError("Only people who have paid their stake can check in.");
 
-  const participant = await prisma.participant.findUnique({
-    where: {
-      userId_challengeId: { userId: user.id, challengeId: data.challengeId },
-    },
-  });
+  const problem = proofProblem(data);
+  if (problem) throw new UserError(problem);
 
-  if (!participant) throw new Error("Not a participant");
-  if (participant.status === "ELIMINATED") throw new Error("You have been eliminated");
-
-  const milestone = await prisma.milestone.findUnique({
-    where: { id: data.milestoneId },
+  const milestone = await prisma.milestone.findFirst({
+    where: { id: String(data.milestoneId), challengeId: participant.challengeId },
     include: { challenge: true },
   });
+  if (!milestone) throw new UserError("Milestone not found");
+  if (milestone.challenge.status !== "ACTIVE") throw new UserError("This challenge isn't running.");
 
-  if (!milestone) throw new Error("Milestone not found");
+  await requireUsage(user.id, "proof.submit");
 
-  const existing = await prisma.submission.findFirst({
-    where: {
-      participantId: participant.id,
-      milestoneId: data.milestoneId,
-      status: { in: ["APPROVED", "PENDING", "AI_REVIEWING", "COMMUNITY_VOTING"] },
-    },
-  });
+  const submission = await prisma.$transaction(async (tx) => {
+    // Lock the participant so a double click can't create two check-ins, and two AI checks.
+    await tx.$executeRaw`SELECT 1 FROM "Participant" WHERE id = ${participant.id} FOR UPDATE`;
+    const existing = await tx.submission.findFirst({
+      where: {
+        participantId: participant.id,
+        milestoneId: milestone.id,
+        status: { in: ["APPROVED", "PENDING", "AI_REVIEWING", "COMMUNITY_VOTING"] },
+      },
+    });
+    if (existing) throw new UserError("Already submitted for this milestone");
 
-  if (existing) throw new Error("Already submitted for this milestone");
-
-  const submission = await prisma.submission.create({
-    data: {
-      participantId: participant.id,
-      milestoneId: data.milestoneId,
-      challengeId: data.challengeId,
-      proofUrls: data.proofUrls,
-      proofType: data.proofType as never,
-      notes: data.notes,
-      status: "AI_REVIEWING",
-    },
+    return tx.submission.create({
+      data: {
+        participantId: participant.id,
+        milestoneId: milestone.id,
+        challengeId: participant.challengeId,
+        proofUrls: data.proofUrls,
+        proofType: data.proofType as never,
+        notes: data.notes,
+        status: "AI_REVIEWING",
+      },
+    });
   });
 
   // Run AI verification
@@ -88,13 +93,17 @@ export async function submitMilestoneProof(data: {
       data: { pHashFingerprint: hashes.join(",") || null },
     });
 
-    const rawAi = await verifyMilestoneProof(
-      data.proofUrls,
-      milestone.description,
-      milestone.challenge.goalType,
-      milestone.targetValue ?? undefined,
-      milestone.targetUnit ?? undefined
-    );
+    // Money rides on check-ins, so running out of AI checks sends one to a group vote instead of refusing it.
+    const usage = await takeUsage(user.id, "ai.proof-check");
+    const rawAi = usage.ok
+      ? await verifyMilestoneProof(
+          data.proofUrls,
+          milestone.description,
+          milestone.challenge.goalType,
+          milestone.targetValue ?? undefined,
+          milestone.targetUnit ?? undefined
+        )
+      : skippedVerification("The daily limit for AI checks was reached, so this check-in needs a group vote.");
     const aiResult = {
       ...rawAi,
       confidence: Math.min(rawAi.confidence, checks.confidenceCap),
@@ -162,37 +171,30 @@ export async function submitMilestoneProof(data: {
 }
 
 export async function voteOnSubmission(submissionId: string, voteType: "APPROVE" | "REJECT") {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
+  return returnUserErrors(() => castVote(submissionId, voteType));
+}
 
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+async function castVote(submissionId: string, voteType: "APPROVE" | "REJECT") {
+  const user = await requireReadyUser();
+  if (voteType !== "APPROVE" && voteType !== "REJECT") throw new UserError("Pick approve or reject.");
 
   const submission = await prisma.submission.findUnique({
-    where: { id: submissionId },
-    include: { milestone: true, participant: true },
+    where: { id: String(submissionId) },
+    include: { participant: true },
   });
+  if (!submission) throw new UserError("Submission not found");
 
-  if (!submission) throw new Error("Submission not found");
-  if (submission.status !== "COMMUNITY_VOTING") throw new Error("Not in voting phase");
-
-  const participant = await prisma.participant.findUnique({
-    where: {
-      userId_challengeId: {
-        userId: user.id,
-        challengeId: submission.challengeId,
-      },
-    },
-  });
-
-  if (!participant) throw new Error("Not a challenge participant");
-  if (participant.id === submission.participantId) throw new Error("Cannot vote on own submission");
+  // Joining is free, so only people with a paid stake still in play get a say.
+  const participant = await requireParticipant(user.id, submission.challengeId);
+  if (participant.status !== "ACTIVE") throw new UserError("Only people still in the challenge can vote.");
+  if (participant.id === submission.participantId) throw new UserError("Cannot vote on own submission");
+  if (submission.status !== "COMMUNITY_VOTING") throw new UserError("Not in voting phase");
 
   const existing = await prisma.vote.findUnique({
     where: { submissionId_userId: { submissionId, userId: user.id } },
   });
-
-  if (existing) throw new Error("Already voted");
+  if (existing) throw new UserError("Already voted");
+  await requireUsage(user.id, "vote");
 
   await prisma.$transaction([
     prisma.vote.create({
@@ -241,12 +243,13 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
   }
 
   if (finalStatus !== updated.status) {
-    await prisma.submission.update({
-      where: { id: submissionId },
+    // Two votes can land together. Only the one that closes the voting hands out XP.
+    const closed = await prisma.submission.updateMany({
+      where: { id: submissionId, status: "COMMUNITY_VOTING" },
       data: { status: finalStatus as never, reviewedAt: new Date() },
     });
 
-    if (finalStatus === "APPROVED") {
+    if (closed.count > 0 && finalStatus === "APPROVED") {
       await prisma.milestone.update({
         where: { id: submission.milestoneId },
         data: { completedCount: { increment: 1 } },
@@ -269,11 +272,9 @@ export async function voteOnSubmission(submissionId: string, voteType: "APPROVE"
 }
 
 export async function getSubmissionsForVoting(challengeId: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) return [];
-
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) return [];
+  const user = await requireUser();
+  const participant = await requireParticipant(user.id, challengeId);
+  if (participant.status !== "ACTIVE") return [];
 
   return prisma.submission.findMany({
     where: {

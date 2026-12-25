@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { deleteOldUsage } from "@/lib/usage-limits";
 import { revalidatePath } from "next/cache";
 
 /*
@@ -204,5 +205,6 @@ export async function runDailyChallengeJob(now = new Date()) {
   const votesResolved = await resolveExpiredVotes(now);
   const eliminated = await eliminateMissedMilestones(now);
   const challengesCompleted = await completeFinishedChallenges(now);
-  return { votesResolved, eliminated, challengesCompleted };
+  const oldUsageDeleted = await deleteOldUsage(now);
+  return { votesResolved, eliminated, challengesCompleted, oldUsageDeleted };
 }

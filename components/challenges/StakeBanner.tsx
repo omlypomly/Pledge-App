@@ -59,6 +59,8 @@ export function StakeBanner({
       >
         {stakeParam === "cancelled"
           ? "Checkout was cancelled. You aren't charged until you finish paying."
+          : stakeParam === "limited"
+          ? "You've opened checkout too many times. Wait an hour, then try again. You haven't been charged."
           : "You'll pay securely with Stripe. Your stake is held until the challenge ends."}
       </Banner>
     );

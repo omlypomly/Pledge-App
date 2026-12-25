@@ -12,6 +12,9 @@ const isPublicRoute = createRouteMatcher([
   "/api/webhooks(.*)",
   "/api/cron(.*)",
   "/api/health",
+  // UploadThing's servers call this when a file arrives. It checks their signature, and people still have to be signed in to upload.
+  "/api/uploadthing",
+  "/suspended",
 ]);
 
 export default clerkMiddleware(async (auth, request: NextRequest) => {

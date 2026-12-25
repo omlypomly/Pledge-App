@@ -159,10 +159,14 @@ export function CreateChallengeForm({ initialGoalType }: { initialGoalType?: str
   function draftWithAi() {
     startDrafting(async () => {
       try {
-        const drafted = await draftMilestones(form);
+        const result = await draftMilestones(form);
+        if ("error" in result) {
+          toast.error(result.error);
+          return;
+        }
         const now = new Date();
         setMilestones(
-          drafted.slice(0, LIMITS.milestonesMax).map((m, i) => ({
+          result.milestones.slice(0, LIMITS.milestonesMax).map((m, i) => ({
             title: m.title,
             description: m.description,
             targetValue: m.targetValue,

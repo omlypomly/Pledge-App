@@ -1,32 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
-import Pusher from "pusher";
+import { requireParticipant, requireUser } from "@/lib/auth";
+import { apiError, handleApi } from "@/lib/api";
+import { challengeIdFromChannel } from "@/lib/chat-channel";
+import { getPusher } from "@/lib/pusher";
 
-const pusher = new Pusher({
-  appId: process.env.PUSHER_APP_ID!,
-  key: process.env.PUSHER_APP_KEY!,
-  secret: process.env.PUSHER_APP_SECRET!,
-  cluster: process.env.PUSHER_CLUSTER!,
-  useTLS: true,
-});
-
+/** Pusher asks this before letting someone listen to a challenge's chat. */
 export async function POST(req: NextRequest) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  return handleApi(async () => {
+    const user = await requireUser();
+    const pusher = getPusher();
+    if (!pusher) return apiError("Live chat isn't set up.", 503);
 
-  const data = await req.formData();
-  const socketId = data.get("socket_id") as string;
-  const channelName = data.get("channel_name") as string;
+    const data = await req.formData();
+    const socketId = data.get("socket_id");
+    const channel = data.get("channel_name");
+    if (typeof socketId !== "string" || typeof channel !== "string") return apiError("Missing params", 400);
 
-  if (!socketId || !channelName) {
-    return NextResponse.json({ error: "Missing params" }, { status: 400 });
-  }
-
-  const authResponse = pusher.authorizeChannel(socketId, channelName, {
-    user_id: clerkId,
+    await requireParticipant(user.id, challengeIdFromChannel(channel));
+    return NextResponse.json(pusher.authorizeChannel(socketId, channel));
   });
-
-  return NextResponse.json(authResponse);
 }

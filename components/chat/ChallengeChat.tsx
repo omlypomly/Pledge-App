@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Loader2 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
+import { chatChannel } from "@/lib/chat-channel";
+import { toast } from "sonner";
 
 interface Message {
   id: string;
@@ -51,7 +53,7 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
       authEndpoint: "/api/pusher/auth",
     });
 
-    const channel = pusher.subscribe(`challenge-${challengeId}`);
+    const channel = pusher.subscribe(chatChannel(challengeId));
     channel.bind("new-message", (data: Message) => {
       setMessages((prev) => {
         const exists = prev.some((m) => m.id === data.id);
@@ -61,7 +63,7 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
 
     return () => {
       channel.unbind_all();
-      pusher.unsubscribe(`challenge-${challengeId}`);
+      pusher.unsubscribe(chatChannel(challengeId));
     };
   }, [challengeId]);
 
@@ -77,11 +79,16 @@ export default function ChallengeChat({ challengeId }: ChallengeChatProps) {
     setSending(true);
 
     try {
-      await fetch("/api/chat", {
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ challengeId, content }),
       });
+      if (!res.ok) {
+        const { error } = await res.json();
+        setInput(content);
+        toast.error(error ?? "Your message didn't send. Try again.");
+      }
     } catch {
       setInput(content);
     } finally {

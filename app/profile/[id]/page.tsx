@@ -1,4 +1,5 @@
 import { getUserProfile } from "@/lib/actions/users";
+import { requireOnboardedUser } from "@/lib/onboarding";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await requireOnboardedUser(`/profile/${id}`);
   const user = await getUserProfile(id);
 
   if (!user) notFound();

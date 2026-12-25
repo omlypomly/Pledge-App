@@ -39,7 +39,11 @@ export default function VotingCard({ submission, onVoted }: VotingCardProps) {
   const handleVote = async (type: "APPROVE" | "REJECT") => {
     setVoting(true);
     try {
-      await voteOnSubmission(submission.id, type);
+      const result = await voteOnSubmission(submission.id, type);
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
       setVoted(true);
       toast.success(type === "APPROVE" ? "You voted to approve" : "You voted to reject");
       onVoted?.();

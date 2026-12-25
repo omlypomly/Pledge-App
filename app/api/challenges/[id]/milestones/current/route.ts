@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { requireParticipant, requireUser } from "@/lib/auth";
+import { handleApi } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { userId: clerkId } = await auth();
-    if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+  return handleApi(async () => {
+    const user = await requireUser();
     const { id: challengeId } = await params;
+    await requireParticipant(user.id, challengeId);
 
     const challenge = await prisma.challenge.findUnique({
       where: { id: challengeId },
@@ -47,8 +45,5 @@ export async function GET(
       challengeName: challenge.name,
       challengeId: challenge.id,
     });
-  } catch (error) {
-    console.error("Current milestone fetch error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
+  });
 }

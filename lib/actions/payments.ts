@@ -1,6 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { requireReadyUser, requireUser } from "@/lib/auth";
+import { takeUsage } from "@/lib/usage-limits";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe/client";
 import { revalidatePath } from "next/cache";
@@ -12,11 +13,7 @@ import { getAppUrl } from "@/lib/app-url";
  * The Stripe webhook marks the stake as paid once the payment succeeds.
  */
 export async function startStakeCheckout(challengeId: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
-
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user) throw new Error("User not found");
+  const user = await requireReadyUser();
 
   const challenge = await prisma.challenge.findUnique({ where: { id: challengeId } });
   if (!challenge) throw new Error("Challenge not found");
@@ -29,6 +26,9 @@ export async function startStakeCheckout(challengeId: string) {
   });
   if (!participant) throw new Error("Join the challenge before paying your stake");
   if (participant.depositedAt) redirect(`/challenges/${challengeId}`);
+
+  const usage = await takeUsage(user.id, "payment.checkout");
+  if (!usage.ok) redirect(`/challenges/${challengeId}?stake=limited`);
 
   const appUrl = await getAppUrl();
   const metadata = {
@@ -53,6 +53,8 @@ export async function startStakeCheckout(challengeId: string) {
     ],
     payment_intent_data: { metadata },
     metadata,
+    // Stripe's shortest allowed expiry is 30 minutes. A minute more covers clock differences.
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
     success_url: `${appUrl}/challenges/${challengeId}?stake=paid`,
     cancel_url: `${appUrl}/challenges/${challengeId}?stake=cancelled`,
   });
@@ -62,11 +64,8 @@ export async function startStakeCheckout(challengeId: string) {
 }
 
 export async function processPayouts(challengeId: string) {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) throw new Error("Unauthorized");
-
-  const user = await prisma.user.findUnique({ where: { clerkId } });
-  if (!user || user.role !== "ADMIN") throw new Error("Admin only");
+  const user = await requireUser();
+  if (user.role !== "ADMIN") throw new Error("Admin only");
 
   const payouts = await prisma.payout.findMany({
     where: { challengeId, status: "PENDING" },
@@ -88,19 +87,23 @@ export async function processPayouts(challengeId: string) {
     }
 
     try {
-      const transfer = await stripe.transfers.create({
-        amount: Math.round(payout.netAmount * 100),
-        currency: "usd",
-        destination: stripeAccountId,
-        metadata: {
-          challengeId,
-          payoutId: payout.id,
-          userId: payout.participant.user.id,
+      // The idempotency key means running this twice returns the first transfer instead of paying the winner again.
+      const transfer = await stripe.transfers.create(
+        {
+          amount: Math.round(payout.netAmount * 100),
+          currency: "usd",
+          destination: stripeAccountId,
+          metadata: {
+            challengeId,
+            payoutId: payout.id,
+            userId: payout.participant.user.id,
+          },
         },
-      });
+        { idempotencyKey: `payout-${payout.id}` }
+      );
 
-      await prisma.payout.update({
-        where: { id: payout.id },
+      const paid = await prisma.payout.updateMany({
+        where: { id: payout.id, status: "PENDING" },
         data: {
           status: "COMPLETED",
           stripeTransferId: transfer.id,
@@ -108,10 +111,12 @@ export async function processPayouts(challengeId: string) {
         },
       });
 
-      await prisma.user.update({
-        where: { id: payout.participant.user.id },
-        data: { totalEarned: { increment: payout.netAmount } },
-      });
+      if (paid.count > 0) {
+        await prisma.user.update({
+          where: { id: payout.participant.user.id },
+          data: { totalEarned: { increment: payout.netAmount } },
+        });
+      }
 
       results.push({ payoutId: payout.id, success: true, transferId: transfer.id });
     } catch (err) {

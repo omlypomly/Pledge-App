@@ -13,6 +13,7 @@ export function isOnboarded(user: { ageVerified: boolean; tosAccepted: boolean }
 export async function requireOnboardedUser(returnTo?: string) {
   const user = await syncUser();
   if (!user) redirect("/sign-in");
+  if (user.isBanned) redirect("/suspended");
   if (!isOnboarded(user)) {
     redirect(returnTo ? `/onboarding?next=${encodeURIComponent(returnTo)}` : "/onboarding");
   }

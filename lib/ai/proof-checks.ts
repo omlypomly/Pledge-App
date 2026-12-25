@@ -14,7 +14,7 @@ export interface ProofImageFacts {
 
 async function fetchImage(url: string): Promise<Buffer | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) return null;
     const length = Number(res.headers.get("content-length") ?? 0);
     if (length > MAX_BYTES) return null;
